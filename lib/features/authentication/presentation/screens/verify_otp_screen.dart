@@ -1,310 +1,448 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:paywallet_app/core/constants/app_constants.dart';
+import 'package:flutter/services.dart';
+import 'package:paywallet_app/app/routes/route_names.dart';
 import 'package:paywallet_app/core/theme/app_colors.dart';
-import 'package:paywallet_app/core/theme/app_text_styles.dart';
-import 'package:paywallet_app/core/utils/formatters.dart';
-import 'package:paywallet_app/core/widgets/app_button.dart';
-import 'package:paywallet_app/core/widgets/wave_painter.dart';
-import 'package:paywallet_app/features/authentication/presentation/widgets/otp_input.dart';
+
+// ── Design tokens ───────────────────────────────────────────────
+const _navy = Color(0xFF1A2A5C);
+const _navyDeep = Color(0xFF16254F);
+const _ink = Color(0xFF0F1B3D);
+const _sub = Color(0xFF2B3563);
+const _line = Color(0xFFD6DBF3);
+const _wave = Color(0xFFEBEEFC);
 
 class VerifyOtpScreen extends StatefulWidget {
-  const VerifyOtpScreen({
-    super.key,
-    this.phoneNumber = AppConstants.defaultSamplePhone,
-    this.otpLength = AppConstants.otpLength,
-    this.resendDurationSeconds = AppConstants.otpResendSeconds,
-    this.onVerified,
-  });
-
-  final String phoneNumber;
-  final int otpLength;
-  final int resendDurationSeconds;
-  final ValueChanged<String>? onVerified;
+  final String phone;
+  const VerifyOtpScreen({super.key, this.phone = '+91 98765 43210'});
 
   @override
   State<VerifyOtpScreen> createState() => _VerifyOtpScreenState();
 }
 
 class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
-  final GlobalKey<OtpInputState> _otpInputKey = GlobalKey<OtpInputState>();
-  Timer? _resendTimer;
-  late int _secondsRemaining;
-  String _currentOtp = '';
-  String? _errorMessage;
+  static const _len = 6;
+  final _code = TextEditingController();
+  final _focus = FocusNode();
+  Timer? _timer;
+  int _left = 24;
 
   @override
   void initState() {
     super.initState();
-    _startResendTimer();
+    _startTimer();
+  }
+
+  void _startTimer() {
+    _left = 24;
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (_left <= 1) t.cancel();
+      setState(() => _left--);
+    });
   }
 
   @override
   void dispose() {
-    _resendTimer?.cancel();
+    _timer?.cancel();
+    _code.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
-  void _startResendTimer() {
-    _resendTimer?.cancel();
-    setState(() {
-      _secondsRemaining = widget.resendDurationSeconds;
-    });
-    _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (!mounted) {
-        timer.cancel();
-        return;
-      }
-      if (_secondsRemaining <= 1) {
-        timer.cancel();
-        setState(() {
-          _secondsRemaining = 0;
-        });
-      } else {
-        setState(() {
-          _secondsRemaining--;
-        });
-      }
-    });
-  }
-
-  void _handleOtpChanged(String value) {
-    setState(() {
-      _currentOtp = value;
-      if (_errorMessage != null) {
-        _errorMessage = null;
-      }
-    });
-  }
-
-  void _handleResendOtp() {
-    if (_secondsRemaining > 0) return;
-    _otpInputKey.currentState?.clear();
-    setState(() {
-      _currentOtp = '';
-      _errorMessage = null;
-    });
-    _startResendTimer();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('OTP resent to ${widget.phoneNumber}'),
-        backgroundColor: AppColors.navy,
-      ),
-    );
-  }
-
-  void _handleVerifyOtp() {
-    if (_currentOtp.length < widget.otpLength) {
-      setState(() {
-        _errorMessage = 'Please enter the ${widget.otpLength}-digit OTP';
-      });
-      return;
-    }
-
-    if (widget.onVerified != null) {
-      widget.onVerified!(_currentOtp);
-      return;
-    }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('OTP verified successfully'),
-        backgroundColor: AppColors.navy,
-      ),
-    );
+  void _verify() {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    Navigator.pushNamed(context, RouteNames.createMpin);
   }
 
   @override
   Widget build(BuildContext context) {
-    final canPop = Navigator.canPop(context);
-
+    final mm = (_left ~/ 60).toString().padLeft(2, '0');
+    final ss = (_left % 60).toString().padLeft(2, '0');
     return Scaffold(
-      backgroundColor: AppColors.navy,
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Positioned(
-              top: 20,
-              left: 28,
-              right: 28,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      if (canPop) ...[
-                        InkWell(
-                          onTap: () => Navigator.maybePop(context),
-                          borderRadius: BorderRadius.circular(10),
-                          child: const Padding(
-                            padding: EdgeInsets.all(4),
-                            child: Icon(
-                              Icons.arrow_back_rounded,
-                              color: Colors.white,
-                              size: 24,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                      ],
-                      const Icon(
-                        Icons.account_balance_wallet_rounded,
-                        color: Colors.white,
-                        size: 27,
-                      ),
-                      const SizedBox(width: 12),
-                      const Text(
-                        AppConstants.appName,
-                        style: AppTextStyles.brandTitle,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 35),
-                  const Text('Verify OTP', style: AppTextStyles.authHeading),
-                  const SizedBox(height: 10),
-                  Text(
-                    'Enter the ${widget.otpLength}-digit code sent to\n${widget.phoneNumber}',
-                    style: AppTextStyles.authSubtitle,
-                  ),
-                ],
-              ),
-            ),
-            Positioned(
-              top: 310,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(30),
-                ),
-                child: Container(
-                  color: Colors.white,
-                  child: Stack(
-                    children: [
-                      const Positioned(
-                        bottom: 0,
-                        left: 0,
-                        right: 0,
-                        height: 100,
-                        child: CustomPaint(painter: WavePainter()),
-                      ),
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          return SingleChildScrollView(
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                minHeight: constraints.maxHeight,
-                              ),
-                              child: IntrinsicHeight(
-                                child: Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    25,
-                                    36,
-                                    25,
-                                    20,
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      const Text(
-                                        'Enter OTP',
-                                        style: AppTextStyles.fieldLabel,
-                                      ),
-                                      const SizedBox(height: 14),
-                                      OtpInput(
-                                        key: _otpInputKey,
-                                        length: widget.otpLength,
-                                        hasError: _errorMessage != null,
-                                        onChanged: _handleOtpChanged,
-                                      ),
-                                      if (_errorMessage != null) ...[
-                                        const SizedBox(height: 10),
-                                        Text(
-                                          _errorMessage!,
-                                          style: const TextStyle(
-                                            color: AppColors.error,
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                      ],
-                                      const SizedBox(height: 16),
-                                      Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          const Text(
-                                            "Didn't receive code?",
-                                            style: AppTextStyles.mutedBody,
-                                          ),
-                                          if (_secondsRemaining > 0)
-                                            Text(
-                                              'Resend in ${Formatters.countdown(_secondsRemaining)}',
-                                              style: const TextStyle(
-                                                color: AppColors.muted,
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            )
-                                          else
-                                            GestureDetector(
-                                              onTap: _handleResendOtp,
-                                              child: const Text(
-                                                'Resend OTP',
-                                                style: TextStyle(
-                                                  color: AppColors.navy,
-                                                  fontSize: 14,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                            ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 22),
-                                      AppButton(
-                                        label: 'Verify OTP',
-                                        onPressed: _handleVerifyOtp,
-                                      ),
-                                      const Spacer(),
-                                      const SizedBox(height: 24),
-                                      const Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Icon(
-                                            Icons.lock_outline,
-                                            color: AppColors.muted,
-                                            size: 19,
-                                          ),
-                                          SizedBox(width: 10),
-                                          Text(
-                                            'Your information is safe with us',
-                                            style:
-                                                AppTextStyles.securityCaption,
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 110),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
+      resizeToAvoidBottomInset: false,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [_navyDeep, _navy, Color(0xFF8E9ACB), Color(0xFFEEF0FB)],
+            stops: [0, .36, .62, .85],
+          ),
+        ),
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const _Header(),
+              const SizedBox(height: 22),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: _card(mm, ss),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
+
+  Widget _card(String mm, String ss) => ClipRRect(
+    borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+    child: Container(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Colors.white, Color(0xFFFCFCFF), Color(0xFFF1F3FD)],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: _navy.withOpacity(.12),
+            blurRadius: 24,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          const Positioned(left: 0, right: 0, bottom: 0, child: _Wave()),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(17, 20, 17, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 7),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          GestureDetector(
+                            onTap: () => Navigator.maybePop(context),
+                            child: const Icon(
+                              Icons.arrow_back_rounded,
+                              size: 22,
+                              color: _ink,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          const Text(
+                            'Verify OTP',
+                            style: TextStyle(
+                              color: _ink,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 36),
+                        child: Text.rich(
+                          TextSpan(
+                            style: const TextStyle(
+                              color: _sub,
+                              fontSize: 15,
+                              height: 1.35,
+                            ),
+                            children: [
+                              const TextSpan(
+                                text: 'We’ve sent a 6-digit code to\n',
+                              ),
+                              TextSpan(
+                                text: '${widget.phone}.',
+                                style: const TextStyle(
+                                  color: _ink,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      _OtpBoxes(controller: _code, focus: _focus, length: _len),
+                      const SizedBox(height: 16),
+                      Center(
+                        child: _left > 0
+                            ? Text(
+                                'Resend OTP in $mm:$ss',
+                                style: const TextStyle(
+                                  color: _sub,
+                                  fontSize: 13,
+                                ),
+                              )
+                            : GestureDetector(
+                                onTap: _startTimer,
+                                child: const Text(
+                                  'Resend OTP',
+                                  style: TextStyle(
+                                    color: Color(0xFF2557D6),
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                  ),
+                ),
+                _VerifyButton(onTap: _verify),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
+// ── OTP boxes (one hidden field drives all six boxes) ───────────
+class _OtpBoxes extends StatelessWidget {
+  final TextEditingController controller;
+  final FocusNode focus;
+  final int length;
+  const _OtpBoxes({
+    required this.controller,
+    required this.focus,
+    required this.length,
+  });
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: focus.requestFocus,
+    child: Stack(
+      children: [
+        Positioned.fill(
+          child: Opacity(
+            opacity: 0,
+            child: TextField(
+              controller: controller,
+              focusNode: focus,
+              autofocus: true,
+              keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(length),
+              ],
+            ),
+          ),
+        ),
+        IgnorePointer(
+          child: ValueListenableBuilder<TextEditingValue>(
+            valueListenable: controller,
+            builder: (_, v, __) => Row(
+              children: List.generate(length, (i) {
+                final ch = i < v.text.length ? v.text[i] : '';
+                return Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(right: i == length - 1 ? 0 : 6),
+                    child: Container(
+                      height: 46,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: _line, width: 1.2),
+                        boxShadow: [
+                          BoxShadow(
+                            color: _navy.withOpacity(.06),
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: Text(
+                        ch,
+                        style: const TextStyle(
+                          color: _ink,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _VerifyButton extends StatelessWidget {
+  final VoidCallback onTap;
+  const _VerifyButton({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap,
+    child: Container(
+      height: 50,
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      decoration: BoxDecoration(
+        color: _navy,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: _navy.withOpacity(.35),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: const Row(
+        children: [
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(left: 22),
+              child: Text(
+                'Verify & Sign in',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+          Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 22),
+        ],
+      ),
+    ),
+  );
+}
+
+// ── Header (same as LoginScreen) ────────────────────────────────
+class _Header extends StatelessWidget {
+  const _Header();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.fromLTRB(22, 26, 22, 0),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            _Logo(),
+            SizedBox(width: 14),
+            Text(
+              'PayWallet',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 19,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 26),
+        Text(
+          'Sign in to PayWallet',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 28,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -.4,
+          ),
+        ),
+        SizedBox(height: 10),
+        Text(
+          'A simple and secure wallet for everyday payments.',
+          style: TextStyle(color: Color(0xE6FFFFFF), fontSize: 16, height: 1.3),
+        ),
+      ],
+    ),
+  );
+}
+
+class _Logo extends StatelessWidget {
+  const _Logo();
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 30,
+    height: 32,
+    child: Stack(
+      children: [
+        Container(
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(15),
+              topRight: Radius.circular(15),
+              bottomRight: Radius.circular(15),
+              bottomLeft: Radius.circular(5),
+            ),
+          ),
+        ),
+        Positioned(
+          left: 13,
+          top: 7,
+          child: Container(
+            width: 10,
+            height: 10,
+            decoration: const BoxDecoration(
+              color: _navyDeep,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+// ── Bottom wave ─────────────────────────────────────────────────
+class _Wave extends StatelessWidget {
+  const _Wave();
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: const Size(double.infinity, 70),
+    painter: _WavePainter(),
+  );
+}
+
+class _WavePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size s) {
+    final p = Path()
+      ..moveTo(0, s.height * .42)
+      ..cubicTo(
+        s.width * .22,
+        s.height * .02,
+        s.width * .45,
+        s.height * .02,
+        s.width * .62,
+        s.height * .26,
+      )
+      ..cubicTo(
+        s.width * .8,
+        s.height * .5,
+        s.width * .92,
+        s.height * .06,
+        s.width,
+        s.height * .02,
+      )
+      ..lineTo(s.width, s.height)
+      ..lineTo(0, s.height)
+      ..close();
+    canvas.drawPath(p, Paint()..color = _wave);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter old) => false;
+}

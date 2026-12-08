@@ -28,6 +28,8 @@ import 'package:paywallet_app/features/wallet/presentation/bloc/wallet_bloc.dart
 final class Injection {
   Injection._();
 
+  static String currentMpin = '1234';
+
   static final DioClient dioClient = DioClient();
   static const NetworkInfo networkInfo = NetworkInfoImpl();
 

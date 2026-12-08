@@ -24,12 +24,12 @@ abstract final class AppRouter {
             settings.arguments as String? ?? AppConstants.defaultSamplePhone;
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => VerifyOtpScreen(phoneNumber: phoneNumber),
+          builder: (_) => VerifyOtpScreen(phone: phoneNumber),
         );
       case RouteNames.createMpin:
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => const CreateMpinScreen(),
+          builder: (_) => const SetMpinScreen(),
         );
       case RouteNames.enterMpin:
         return MaterialPageRoute<void>(
@@ -42,19 +42,28 @@ abstract final class AppRouter {
           builder: (_) => const HomeScreen(),
         );
       case RouteNames.transactions:
+        final args = settings.arguments as Map<String, dynamic>?;
+        final transactions = args?['transactions'] as List<TxItem>?;
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => const TransactionHistoryScreen(),
+          builder: (_) => transactions != null
+              ? TransactionHistoryScreen(
+                  transactions: transactions,
+                  offline: args?['offline'] as bool? ?? false,
+                  onAddMoney: args?['onAddMoney'] as VoidCallback?,
+                )
+              : const TransactionHistoryScreen(),
         );
       case RouteNames.addMoney:
-        return MaterialPageRoute<void>(
+        return MaterialPageRoute<int>(
           settings: settings,
           builder: (_) => const AddMoneyScreen(),
         );
       case RouteNames.sendMoney:
-        return MaterialPageRoute<void>(
+        final availableBalance = (settings.arguments as num?)?.toDouble() ?? 12500.0;
+        return MaterialPageRoute<Map<String, dynamic>>(
           settings: settings,
-          builder: (_) => const SendMoneyScreen(),
+          builder: (_) => SendMoneyScreen(availableBalance: availableBalance),
         );
       case RouteNames.transferConfirmation:
         final args = settings.arguments as Map<String, dynamic>?;
@@ -62,7 +71,8 @@ abstract final class AppRouter {
           settings: settings,
           builder: (_) => TransferConfirmationScreen(
             recipient:
-                args?['recipient'] as String? ?? AppConstants.defaultSamplePhone,
+                args?['recipient'] as String? ??
+                AppConstants.defaultSamplePhone,
             amount: (args?['amount'] as num?)?.toDouble() ?? 0.0,
           ),
         );
@@ -74,4 +84,3 @@ abstract final class AppRouter {
     }
   }
 }
-
