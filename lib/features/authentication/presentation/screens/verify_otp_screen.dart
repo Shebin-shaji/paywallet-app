@@ -1,9 +1,5 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:paywallet_app/app/routes/route_names.dart';
-import 'package:paywallet_app/core/theme/app_colors.dart';
 
 // ── Design tokens ───────────────────────────────────────────────
 const _navy = Color(0xFF1A2A5C);
@@ -13,53 +9,12 @@ const _sub = Color(0xFF2B3563);
 const _line = Color(0xFFD6DBF3);
 const _wave = Color(0xFFEBEEFC);
 
-class VerifyOtpScreen extends StatefulWidget {
+class VerifyOtpScreen extends StatelessWidget {
   final String phone;
   const VerifyOtpScreen({super.key, this.phone = '+91 98765 43210'});
 
   @override
-  State<VerifyOtpScreen> createState() => _VerifyOtpScreenState();
-}
-
-class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
-  static const _len = 6;
-  final _code = TextEditingController();
-  final _focus = FocusNode();
-  Timer? _timer;
-  int _left = 24;
-
-  @override
-  void initState() {
-    super.initState();
-    _startTimer();
-  }
-
-  void _startTimer() {
-    _left = 24;
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (_left <= 1) t.cancel();
-      setState(() => _left--);
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    _code.dispose();
-    _focus.dispose();
-    super.dispose();
-  }
-
-  void _verify() {
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    Navigator.pushNamed(context, RouteNames.createMpin);
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final mm = (_left ~/ 60).toString().padLeft(2, '0');
-    final ss = (_left % 60).toString().padLeft(2, '0');
     return Scaffold(
       resizeToAvoidBottomInset: false,
       body: Container(
@@ -81,7 +36,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: _card(mm, ss),
+                  child: _Card(phone: phone),
                 ),
               ),
             ],
@@ -90,8 +45,14 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
       ),
     );
   }
+}
 
-  Widget _card(String mm, String ss) => ClipRRect(
+class _Card extends StatelessWidget {
+  final String phone;
+  const _Card({required this.phone});
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
     borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
     child: Container(
       decoration: BoxDecoration(
@@ -102,7 +63,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: _navy.withOpacity(.12),
+            color: _navy.withValues(alpha: .12),
             blurRadius: 24,
             offset: const Offset(0, -4),
           ),
@@ -157,7 +118,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                                 text: 'We’ve sent a 6-digit code to\n',
                               ),
                               TextSpan(
-                                text: '${widget.phone}.',
+                                text: '$phone.',
                                 style: const TextStyle(
                                   color: _ink,
                                   fontWeight: FontWeight.w800,
@@ -168,34 +129,22 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                         ),
                       ),
                       const SizedBox(height: 20),
-                      _OtpBoxes(controller: _code, focus: _focus, length: _len),
+                      const _OtpBoxes(),
                       const SizedBox(height: 16),
-                      Center(
-                        child: _left > 0
-                            ? Text(
-                                'Resend OTP in $mm:$ss',
-                                style: const TextStyle(
-                                  color: _sub,
-                                  fontSize: 13,
-                                ),
-                              )
-                            : GestureDetector(
-                                onTap: _startTimer,
-                                child: const Text(
-                                  'Resend OTP',
-                                  style: TextStyle(
-                                    color: Color(0xFF2557D6),
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
+                      const Center(
+                        child: Text(
+                          'Resend OTP in 00:24',
+                          style: TextStyle(color: _sub, fontSize: 13),
+                        ),
                       ),
                       const SizedBox(height: 16),
                     ],
                   ),
                 ),
-                _VerifyButton(onTap: _verify),
+                _VerifyButton(
+                  onTap: () =>
+                      Navigator.pushNamed(context, RouteNames.createMpin),
+                ),
               ],
             ),
           ),
@@ -205,78 +154,34 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
   );
 }
 
-// ── OTP boxes (one hidden field drives all six boxes) ───────────
 class _OtpBoxes extends StatelessWidget {
-  final TextEditingController controller;
-  final FocusNode focus;
-  final int length;
-  const _OtpBoxes({
-    required this.controller,
-    required this.focus,
-    required this.length,
-  });
+  const _OtpBoxes();
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: focus.requestFocus,
-    child: Stack(
-      children: [
-        Positioned.fill(
-          child: Opacity(
-            opacity: 0,
-            child: TextField(
-              controller: controller,
-              focusNode: focus,
-              autofocus: true,
-              keyboardType: TextInputType.number,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(length),
+  Widget build(BuildContext context) => Row(
+    children: List.generate(6, (i) {
+      return Expanded(
+        child: Padding(
+          padding: EdgeInsets.only(right: i == 5 ? 0 : 6),
+          child: Container(
+            height: 46,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: _line, width: 1.2),
+              boxShadow: [
+                BoxShadow(
+                  color: _navy.withValues(alpha: .06),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
+                ),
               ],
             ),
           ),
         ),
-        IgnorePointer(
-          child: ValueListenableBuilder<TextEditingValue>(
-            valueListenable: controller,
-            builder: (_, v, __) => Row(
-              children: List.generate(length, (i) {
-                final ch = i < v.text.length ? v.text[i] : '';
-                return Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(right: i == length - 1 ? 0 : 6),
-                    child: Container(
-                      height: 46,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: _line, width: 1.2),
-                        boxShadow: [
-                          BoxShadow(
-                            color: _navy.withOpacity(.06),
-                            blurRadius: 8,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: Text(
-                        ch,
-                        style: const TextStyle(
-                          color: _ink,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              }),
-            ),
-          ),
-        ),
-      ],
-    ),
+      );
+    }),
   );
 }
 
@@ -295,7 +200,7 @@ class _VerifyButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-            color: _navy.withOpacity(.35),
+            color: _navy.withValues(alpha: .35),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -324,7 +229,7 @@ class _VerifyButton extends StatelessWidget {
   );
 }
 
-// ── Header (same as LoginScreen) ────────────────────────────────
+// ── Header ──────────────────────────────────────────────────────
 class _Header extends StatelessWidget {
   const _Header();
 

@@ -13,7 +13,7 @@ class PayWalletApp extends StatelessWidget {
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      initialRoute: RouteNames.login,
+      initialRoute: RouteNames.splash,
       onGenerateRoute: AppRouter.onGenerateRoute,
     );
   }

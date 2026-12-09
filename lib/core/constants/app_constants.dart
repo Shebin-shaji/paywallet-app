@@ -5,5 +5,7 @@ abstract final class AppConstants {
   static const int otpLength = 6;
   static const int mpinLength = 4;
   static const int otpResendSeconds = 30;
+  static const String splashImagePath = 'asset/images/PayWallet Splash Screen.png';
+  static const Duration splashDuration = Duration(seconds: 3);
 }
 

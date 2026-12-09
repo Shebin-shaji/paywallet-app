@@ -26,14 +26,7 @@ class TransferConfirmationScreen extends StatelessWidget {
             const SizedBox(height: 24),
             AppButton(
               label: 'Confirm & Send',
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Transfer initiated'),
-                    backgroundColor: AppColors.navy,
-                  ),
-                );
-              },
+              onPressed: () {},
             ),
           ],
         ),
@@ -41,4 +34,3 @@ class TransferConfirmationScreen extends StatelessWidget {
     );
   }
 }
-

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:paywallet_app/app/routes/route_names.dart';
-import 'package:paywallet_app/features/transactions/presentation/screens/transaction_history_screen.dart';
 
 // ── Design tokens ───────────────────────────────────────────────
 const _navy = Color(0xFF1B2A5E);
@@ -14,158 +13,11 @@ const _redBg = Color(0xFFFCE3E3);
 const _amberBg = Color(0xFFFBF0BE);
 const _amberTxt = Color(0xFF7A5B00);
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends State<HomeScreen> {
-  double _balance = 12500.00;
-  bool _hideBalance = false;
-
-  final List<TxItem> _transactions = [
-    const TxItem(
-      TxKind.received,
-      'Received from +91 91234 56780',
-      '28 Jan, 10:24 AM',
-      '₹1,000',
-      TxStatus.success,
-      'PW7M2X8C5RB',
-    ),
-    const TxItem(
-      TxKind.sent,
-      'Sent to +91 99887 66554',
-      '28 Jan, 09:10 AM',
-      '₹500',
-      TxStatus.pending,
-      'PW3K9D1L7QA',
-    ),
-    const TxItem(
-      TxKind.added,
-      'Money added',
-      '27 Jan, 07:32 PM',
-      '₹2,000',
-      TxStatus.success,
-      'PW8F7D2K4N9',
-    ),
-  ];
-
-  String _formatAmount(num value, {bool withDecimals = false}) {
-    final intPart = value.floor().toString();
-    final buf = StringBuffer();
-    for (var i = 0; i < intPart.length; i++) {
-      if (i > 0 && (intPart.length - i) % 3 == 0) buf.write(',');
-      buf.write(intPart[i]);
-    }
-    if (!withDecimals) return '₹$buf';
-    final decimals = value.toStringAsFixed(2).split('.').last;
-    return '₹$buf.$decimals';
-  }
-
-  String _nowLabel() {
-    final now = TimeOfDay.now();
-    final hour = now.hourOfPeriod == 0 ? 12 : now.hourOfPeriod;
-    final minute = now.minute.toString().padLeft(2, '0');
-    final period = now.period == DayPeriod.am ? 'AM' : 'PM';
-    return 'Just now, $hour:$minute $period';
-  }
-
-  Future<void> _onAddMoney() async {
-    final added = await Navigator.of(
-      context,
-    ).pushNamed<int>(RouteNames.addMoney);
-    if (added == null || added <= 0 || !mounted) return;
-
-    setState(() {
-      _balance += added;
-      _transactions.insert(
-        0,
-        TxItem(
-          TxKind.added,
-          'Money added',
-          _nowLabel(),
-          _formatAmount(added),
-          TxStatus.success,
-          'PW${DateTime.now().millisecondsSinceEpoch.toString().substring(6)}',
-        ),
-      );
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('${_formatAmount(added)} added to your wallet'),
-        backgroundColor: _navy,
-      ),
-    );
-  }
-
-  Future<void> _onSendMoney() async {
-    final result = await Navigator.of(
-      context,
-    ).pushNamed<Map<String, dynamic>>(
-      RouteNames.sendMoney,
-      arguments: _balance,
-    );
-    if (result == null || !mounted) return;
-
-    final amount = (result['amount'] as num?)?.toInt() ?? 0;
-    final recipient = result['recipient'] as String? ?? '';
-    if (amount <= 0) return;
-
-    setState(() {
-      _balance = (_balance - amount).clamp(0, double.infinity);
-      _transactions.insert(
-        0,
-        TxItem(
-          TxKind.sent,
-          'Sent to $recipient',
-          _nowLabel(),
-          _formatAmount(amount),
-          TxStatus.success,
-          'PW${DateTime.now().millisecondsSinceEpoch.toString().substring(6)}',
-        ),
-      );
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Sent ${_formatAmount(amount)} to $recipient'),
-        backgroundColor: _navy,
-      ),
-    );
-  }
-
-  void _onViewAllTransactions() {
-    Navigator.of(context).pushNamed(
-      RouteNames.transactions,
-      arguments: <String, dynamic>{
-        'transactions': List<TxItem>.unmodifiable(_transactions),
-        'offline': false,
-        'onAddMoney': () {
-          Navigator.of(context).pop();
-          _onAddMoney();
-        },
-      },
-    );
-  }
-
-  void _onSignOut() {
-    Navigator.of(
-      context,
-    ).pushNamedAndRemoveUntil(RouteNames.login, (_) => false);
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final latest = _transactions.take(3).toList();
-    final pendingCount = _transactions
-        .where(
-          (t) => t.status == TxStatus.pending || t.status == TxStatus.checking,
-        )
-        .length;
-
     return Scaffold(
       backgroundColor: Colors.white,
       body: Container(
@@ -190,46 +42,56 @@ class _HomeScreenState extends State<HomeScreen> {
                     const _Greeting(),
                     const SizedBox(height: 12),
                     _WalletCard(
-                      balanceText: _hideBalance
-                          ? '₹••••••'
-                          : _formatAmount(_balance, withDecimals: true),
-                      isHidden: _hideBalance,
-                      onToggleVisibility: () =>
-                          setState(() => _hideBalance = !_hideBalance),
-                      onAddMoney: _onAddMoney,
-                      onSendMoney: _onSendMoney,
+                      onAddMoney: () =>
+                          Navigator.of(context).pushNamed(RouteNames.addMoney),
+                      onSendMoney: () =>
+                          Navigator.of(context).pushNamed(RouteNames.sendMoney),
                     ),
-                    if (pendingCount > 0) ...[
-                      const SizedBox(height: 14),
-                      _VerifyBanner(
-                        count: pendingCount,
-                        onTap: _onViewAllTransactions,
-                      ),
-                    ],
+                    const SizedBox(height: 14),
+                    _VerifyBanner(
+                      onTap: () => Navigator.of(
+                        context,
+                      ).pushNamed(RouteNames.transactions),
+                    ),
                     const SizedBox(height: 20),
-                    _TxHeader(onViewAll: _onViewAllTransactions),
+                    _TxHeader(
+                      onViewAll: () => Navigator.of(
+                        context,
+                      ).pushNamed(RouteNames.transactions),
+                    ),
                     const SizedBox(height: 4),
-                    for (var i = 0; i < latest.length; i++)
-                      _TxRow(
-                        up: latest[i].isDebit,
-                        title: latest[i].title,
-                        date: latest[i].date,
-                        amount:
-                            '${latest[i].isDebit ? '-' : '+'} ${latest[i].amount}',
-                        status: switch (latest[i].status) {
-                          TxStatus.success => 'Success',
-                          TxStatus.pending => 'Pending',
-                          TxStatus.checking => 'Checking',
-                          TxStatus.failed => 'Failed',
-                        },
-                        last: i == latest.length - 1,
-                      ),
+                    const _TxRow(
+                      up: false,
+                      title: 'Received from +91 91234 56780',
+                      date: '28 Jan, 10:24 AM',
+                      amount: '+ ₹1,000',
+                      status: 'Success',
+                    ),
+                    const _TxRow(
+                      up: true,
+                      title: 'Sent to +91 99887 66554',
+                      date: '28 Jan, 09:10 AM',
+                      amount: '- ₹500',
+                      status: 'Pending',
+                    ),
+                    const _TxRow(
+                      up: false,
+                      title: 'Money added',
+                      date: '27 Jan, 07:32 PM',
+                      amount: '+ ₹2,000',
+                      status: 'Success',
+                      last: true,
+                    ),
                   ],
                 ),
                 Positioned(
                   top: 46,
                   right: 0,
-                  child: _SignOutPill(onTap: _onSignOut),
+                  child: _SignOutPill(
+                    onTap: () => Navigator.of(
+                      context,
+                    ).pushNamedAndRemoveUntil(RouteNames.login, (_) => false),
+                  ),
                 ),
               ],
             ),
@@ -358,16 +220,10 @@ class _SignOutPill extends StatelessWidget {
 // ── Wallet card ─────────────────────────────────────────────────
 class _WalletCard extends StatelessWidget {
   const _WalletCard({
-    required this.balanceText,
-    required this.isHidden,
-    required this.onToggleVisibility,
     required this.onAddMoney,
     required this.onSendMoney,
   });
 
-  final String balanceText;
-  final bool isHidden;
-  final VoidCallback onToggleVisibility;
   final VoidCallback onAddMoney;
   final VoidCallback onSendMoney;
 
@@ -396,11 +252,11 @@ class _WalletCard extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
+            const Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Wallet Balance',
                     style: TextStyle(
                       color: _ink,
@@ -408,10 +264,10 @@ class _WalletCard extends StatelessWidget {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4),
                   Text(
-                    balanceText,
-                    style: const TextStyle(
+                    '₹12,500.00',
+                    style: TextStyle(
                       color: _ink,
                       fontSize: 28,
                       fontWeight: FontWeight.w800,
@@ -421,22 +277,17 @@ class _WalletCard extends StatelessWidget {
                 ],
               ),
             ),
-            GestureDetector(
-              onTap: onToggleVisibility,
-              child: Container(
-                width: 30,
-                height: 30,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFF0F2F6),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  isHidden
-                      ? Icons.visibility_off_outlined
-                      : Icons.remove_red_eye_outlined,
-                  size: 17,
-                  color: _ink,
-                ),
+            Container(
+              width: 30,
+              height: 30,
+              decoration: const BoxDecoration(
+                color: Color(0xFFF0F2F6),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.remove_red_eye_outlined,
+                size: 17,
+                color: _ink,
               ),
             ),
           ],
@@ -510,8 +361,7 @@ class _ActionBtn extends StatelessWidget {
 
 // ── Verify banner ───────────────────────────────────────────────
 class _VerifyBanner extends StatelessWidget {
-  const _VerifyBanner({required this.count, required this.onTap});
-  final int count;
+  const _VerifyBanner({required this.onTap});
   final VoidCallback onTap;
 
   @override
@@ -525,21 +375,21 @@ class _VerifyBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFF3E39B), width: 1),
       ),
-      child: Row(
+      child: const Row(
         children: [
-          const Icon(Icons.hourglass_empty_rounded, size: 17, color: _ink),
-          const SizedBox(width: 10),
+          Icon(Icons.hourglass_empty_rounded, size: 17, color: _ink),
+          SizedBox(width: 10),
           Expanded(
             child: Text(
-              '$count ${count == 1 ? 'transfer' : 'transfers'} being verified',
-              style: const TextStyle(
+              '1 transfer being verified',
+              style: TextStyle(
                 color: _ink,
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
               ),
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, size: 20, color: _ink),
+          Icon(Icons.chevron_right_rounded, size: 20, color: _ink),
         ],
       ),
     ),

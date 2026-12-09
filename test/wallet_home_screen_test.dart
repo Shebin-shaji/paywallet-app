@@ -4,20 +4,13 @@ import 'package:paywallet_app/app/routes/app_router.dart';
 import 'package:paywallet_app/app/routes/route_names.dart';
 import 'package:paywallet_app/features/add_money/presentation/screens/add_money_screen.dart';
 import 'package:paywallet_app/features/authentication/presentation/screens/enter_mpin_screen.dart';
+import 'package:paywallet_app/features/authentication/presentation/screens/login_screen.dart';
 import 'package:paywallet_app/features/send_money/presentation/screens/send_money_screen.dart';
 import 'package:paywallet_app/features/transactions/presentation/screens/transaction_history_screen.dart';
 import 'package:paywallet_app/features/wallet/presentation/screens/home_screen.dart';
 
 void main() {
-  Future<void> enterPin(WidgetTester tester, String pin) async {
-    for (final ch in pin.split('')) {
-      await tester.tap(find.text(ch));
-      await tester.pump();
-    }
-    await tester.pumpAndSettle();
-  }
-
-  testWidgets('Wallet Add Money button adds money after MPIN and updates balance', (
+  testWidgets('Wallet Add Money navigates to AddMoneyScreen then EnterMpinScreen', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(412, 915);
@@ -32,6 +25,7 @@ void main() {
       ),
     );
 
+    expect(find.byType(HomeScreen), findsOneWidget);
     expect(find.text('₹12,500.00'), findsOneWidget);
 
     await tester.tap(find.text('Add Money'));
@@ -39,21 +33,23 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(AddMoneyScreen), findsOneWidget);
 
-    await tester.tap(find.text('₹5,000'));
-    await tester.pump();
-    await tester.tap(find.text('Add ₹5,000'));
+    await tester.tap(find.text('Add ₹1,000'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-
     expect(find.byType(EnterMpinScreen), findsOneWidget);
-    await enterPin(tester, '1234');
 
-    expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text('₹17,500.00'), findsOneWidget);
-    expect(find.text('+ ₹5,000'), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(EnterMpinScreen),
+        matching: find.byIcon(Icons.arrow_back_rounded),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(AddMoneyScreen), findsOneWidget);
   });
 
-  testWidgets('Wallet Send Money button sends money after MPIN and updates balance', (
+  testWidgets('Wallet Send Money navigates to SendMoneyScreen then EnterMpinScreen', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(412, 915);
@@ -74,18 +70,10 @@ void main() {
 
     await tester.tap(find.widgetWithText(GestureDetector, 'Send Money'));
     await tester.pumpAndSettle();
-
     expect(find.byType(EnterMpinScreen), findsOneWidget);
-    await enterPin(tester, '1234');
-
-    expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text('₹12,000.00'), findsOneWidget);
-    expect(find.text('Sent to +91 91234 56780'), findsOneWidget);
   });
 
-  testWidgets('Wallet View all button navigates to TransactionHistoryScreen', (
-    tester,
-  ) async {
+  testWidgets('Wallet View all and Sign out navigate properly', (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -100,9 +88,14 @@ void main() {
 
     await tester.tap(find.text('View all'));
     await tester.pumpAndSettle();
-
     expect(find.byType(TransactionHistoryScreen), findsOneWidget);
-    expect(find.text('Transaction History'), findsOneWidget);
-    expect(find.text('Received from +91 91234 56780'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeScreen), findsOneWidget);
+
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginScreen), findsOneWidget);
   });
 }

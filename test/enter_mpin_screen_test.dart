@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:paywallet_app/features/authentication/presentation/screens/enter_mpin_screen.dart';
 
 void main() {
-  testWidgets('EnterMpinScreen renders keypad, error banner, and triggers onCompleted', (
+  testWidgets('EnterMpinScreen renders keypad and back navigation', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(412, 915);
@@ -11,31 +11,16 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    String? completedPin;
-
     await tester.pumpWidget(
-      MaterialApp(
-        home: EnterMpinScreen(
-          initialPin: '',
-          triesLeft: 1,
-          onCompleted: (pin) => completedPin = pin,
-        ),
+      const MaterialApp(
+        home: EnterMpinScreen(),
       ),
     );
 
     expect(find.text('Enter MPIN'), findsOneWidget);
     expect(find.text('Enter your 4-digit MPIN to continue.'), findsOneWidget);
-    expect(find.textContaining('Wrong MPIN.'), findsOneWidget);
-
-    await tester.tap(find.text('1'));
-    await tester.tap(find.text('2'));
-    await tester.tap(find.text('3'));
-    await tester.tap(find.byIcon(Icons.backspace_outlined));
-    await tester.tap(find.text('5'));
-    await tester.tap(find.text('6'));
-    await tester.pump();
-
-    expect(completedPin, '1256');
+    expect(find.text('1'), findsOneWidget);
+    expect(find.byIcon(Icons.backspace_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
   });
 }
-

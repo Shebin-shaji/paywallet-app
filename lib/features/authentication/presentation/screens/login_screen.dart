@@ -1,14 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:paywallet_app/app/routes/route_names.dart';
-import 'package:paywallet_app/core/constants/app_constants.dart';
-import 'package:paywallet_app/core/theme/app_colors.dart';
-import 'package:paywallet_app/core/theme/app_text_styles.dart';
-import 'package:paywallet_app/core/widgets/app_button.dart';
-import 'package:paywallet_app/core/widgets/app_text_field.dart';
-import 'package:paywallet_app/core/widgets/wave_painter.dart';
-import 'package:paywallet_app/features/authentication/presentation/screens/verify_otp_screen.dart';
-
-import 'package:flutter/material.dart';
 
 // ── Design tokens ───────────────────────────────────────────────
 const _navy = Color(0xFF1A2A5C);
@@ -19,37 +10,8 @@ const _line = Color(0xFFD6DBF3);
 const _fieldBg = Color(0xFFF8F9FE);
 const _wave = Color(0xFFEBEEFC);
 
-class LoginScreen extends StatefulWidget {
+class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
-
-  @override
-  State<LoginScreen> createState() => _LoginScreenState();
-}
-
-class _LoginScreenState extends State<LoginScreen> {
-  final _phone = TextEditingController();
-
-  @override
-  void dispose() {
-    _phone.dispose();
-    super.dispose();
-  }
-
-  void _sendOtp() {
-    // TODO: call your send-OTP API with _phone.text
-  }
-  void _openVerifyOtp() {
-    final entered = _phone.text.trim();
-    final phoneNumber = entered.isEmpty
-        ? AppConstants.defaultSamplePhone
-        : entered;
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        settings: const RouteSettings(name: RouteNames.verifyOtp),
-        builder: (_) => VerifyOtpScreen(phone: phoneNumber),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +36,10 @@ class _LoginScreenState extends State<LoginScreen> {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: _FormCard(controller: _phone, onSend: _openVerifyOtp),
+                  child: _FormCard(
+                    onSend: () =>
+                        Navigator.of(context).pushNamed(RouteNames.verifyOtp),
+                  ),
                 ),
               ),
             ],
@@ -168,9 +133,8 @@ class _Logo extends StatelessWidget {
 
 // ── Form card ───────────────────────────────────────────────────
 class _FormCard extends StatelessWidget {
-  final TextEditingController controller;
   final VoidCallback onSend;
-  const _FormCard({required this.controller, required this.onSend});
+  const _FormCard({required this.onSend});
 
   @override
   Widget build(BuildContext context) => ClipRRect(
@@ -184,7 +148,7 @@ class _FormCard extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: _navy.withOpacity(.12),
+            color: _navy.withValues(alpha: .12),
             blurRadius: 24,
             offset: const Offset(0, -4),
           ),
@@ -207,7 +171,7 @@ class _FormCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                _PhoneField(controller: controller),
+                const _PhoneField(),
                 const SizedBox(height: 14),
                 _SendButton(onTap: onSend),
                 const Spacer(),
@@ -223,8 +187,7 @@ class _FormCard extends StatelessWidget {
 }
 
 class _PhoneField extends StatelessWidget {
-  final TextEditingController controller;
-  const _PhoneField({required this.controller});
+  const _PhoneField();
 
   @override
   Widget build(BuildContext context) => Container(
@@ -235,7 +198,7 @@ class _PhoneField extends StatelessWidget {
       border: Border.all(color: _line, width: 1.2),
       boxShadow: [
         BoxShadow(
-          color: _navy.withOpacity(.04),
+          color: _navy.withValues(alpha: .04),
           blurRadius: 8,
           offset: const Offset(0, 2),
         ),
@@ -255,20 +218,12 @@ class _PhoneField extends StatelessWidget {
           ),
         ),
         Container(width: 1.2, color: _line),
-        Expanded(
-          child: TextField(
-            controller: controller,
-            keyboardType: TextInputType.phone,
-            style: const TextStyle(
-              color: _ink,
-              fontSize: 17,
-              fontWeight: FontWeight.w500,
-            ),
-            decoration: const InputDecoration(
-              hintText: '+91 98765 43210',
-              hintStyle: TextStyle(color: _muted, fontSize: 17),
-              border: InputBorder.none,
-              contentPadding: EdgeInsets.symmetric(horizontal: 14),
+        const Expanded(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 14),
+            child: Text(
+              '+91 98765 43210',
+              style: TextStyle(color: _muted, fontSize: 17),
             ),
           ),
         ),
@@ -325,7 +280,7 @@ class _SendButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-            color: _navy.withOpacity(.35),
+            color: _navy.withValues(alpha: .35),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -364,9 +319,11 @@ class _SafeNote extends StatelessWidget {
       children: [
         Icon(Icons.shield_rounded, size: 20, color: Color(0xFF6572AE)),
         SizedBox(width: 8),
-        Text(
-          'Your information is safe with us',
-          style: TextStyle(color: Color(0xFF5B6389), fontSize: 12),
+        Flexible(
+          child: Text(
+            'Your information is safe with us',
+            style: TextStyle(color: Color(0xFF5B6389), fontSize: 12),
+          ),
         ),
       ],
     ),

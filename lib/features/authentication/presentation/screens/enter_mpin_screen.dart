@@ -1,77 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 /// Design tokens sampled from the mockup.
 class _C {
   static const navy = Color(0xFF0F1B4C);
   static const border = Color(0xFFE6ECF8);
   static const circle = Color(0xFFE4EBFB);
-  static const errBg = Color(0xFFFDE3E5);
-  static const errBorder = Color(0xFFF8C9CE);
-  static const errText = Color(0xFFB3202A);
   static const backspaceBg = Color(0xFFE8EEFC);
   static const shadow = Color(0x141F3A73);
 }
 
-class EnterMpinScreen extends StatefulWidget {
-  const EnterMpinScreen({
-    super.key,
-    this.initialPin = '1234',
-    this.triesLeft = 1,
-    this.expectedPin,
-    this.onCompleted,
-  });
-
-  /// Pre-filled so the screen matches the mockup (4 dots filled).
-  final String initialPin;
-
-  /// Shows the red banner when 0 < triesLeft < 3.
-  final int triesLeft;
-
-  /// When provided, validates the 4-digit PIN locally and pops with `true`.
-  final String? expectedPin;
-  final ValueChanged<String>? onCompleted;
-
-  @override
-  State<EnterMpinScreen> createState() => _EnterMpinScreenState();
-}
-
-class _EnterMpinScreenState extends State<EnterMpinScreen> {
-  static const _len = 4;
-  late String _pin = widget.initialPin;
-  late int _triesLeft = widget.triesLeft;
-
-  void _onDigit(String d) {
-    if (_pin.length >= _len || _triesLeft <= 0) return;
-    HapticFeedback.selectionClick();
-    setState(() => _pin += d);
-    if (_pin.length == _len) {
-      if (widget.expectedPin != null) {
-        if (_pin == widget.expectedPin) {
-          widget.onCompleted?.call(_pin);
-          Navigator.of(context).pop(true);
-        } else {
-          setState(() {
-            _triesLeft = (_triesLeft - 1).clamp(0, 3);
-            _pin = '';
-          });
-        }
-      } else {
-        widget.onCompleted?.call(_pin);
-      }
-    }
-  }
-
-  void _onBackspace() {
-    if (_pin.isEmpty) return;
-    HapticFeedback.selectionClick();
-    setState(() => _pin = _pin.substring(0, _pin.length - 1));
-  }
+class EnterMpinScreen extends StatelessWidget {
+  const EnterMpinScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final showError = _triesLeft < 3;
-
     return Scaffold(
       backgroundColor: Colors.white,
       body: Stack(
@@ -130,13 +72,7 @@ class _EnterMpinScreenState extends State<EnterMpinScreen> {
                 ),
                 const SizedBox(height: 18),
                 _pinBoxes(),
-                const SizedBox(height: 16),
-                if (showError)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 22),
-                    child: _errorBanner(),
-                  ),
-                if (showError) const SizedBox(height: 14),
+                const SizedBox(height: 18),
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 40),
                   child: Text(
@@ -172,8 +108,7 @@ class _EnterMpinScreenState extends State<EnterMpinScreen> {
   Widget _pinBoxes() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(_len, (i) {
-        final filled = i < _pin.length;
+      children: List.generate(4, (i) {
         return Padding(
           padding: EdgeInsets.only(left: i == 0 ? 0 : 15),
           child: Container(
@@ -192,63 +127,17 @@ class _EnterMpinScreenState extends State<EnterMpinScreen> {
                 ),
               ],
             ),
-            child: filled
-                ? Container(
-                    width: 11,
-                    height: 11,
-                    decoration: const BoxDecoration(
-                      color: _C.navy,
-                      shape: BoxShape.circle,
-                    ),
-                  )
-                : null,
+            child: Container(
+              width: 11,
+              height: 11,
+              decoration: const BoxDecoration(
+                color: _C.navy,
+                shape: BoxShape.circle,
+              ),
+            ),
           ),
         );
       }),
-    );
-  }
-
-  Widget _errorBanner() {
-    return Container(
-      height: 46,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: _C.errBg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: _C.errBorder, width: 1),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0D000000),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.warning_amber_rounded, color: _C.errText, size: 26),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  const TextSpan(
-                    text: 'Wrong MPIN.',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  TextSpan(
-                    text: _triesLeft > 0
-                        ? ' $_triesLeft ${_triesLeft == 1 ? 'try' : 'tries'} left.'
-                        : ' App locked for 30 seconds.',
-                    style: const TextStyle(fontWeight: FontWeight.w500),
-                  ),
-                ],
-              ),
-              style: const TextStyle(fontSize: 14, color: _C.errText),
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -265,7 +154,7 @@ class _EnterMpinScreenState extends State<EnterMpinScreen> {
       ),
     );
 
-    Widget digit(String d) => _Key(label: d, onTap: () => _onDigit(d));
+    Widget digit(String d) => _Key(label: d);
 
     return Column(
       children: [
@@ -275,10 +164,9 @@ class _EnterMpinScreenState extends State<EnterMpinScreen> {
         row([
           const SizedBox(height: 49),
           digit('0'),
-          _Key(
+          const _Key(
             icon: Icons.backspace_outlined,
             filled: true,
-            onTap: _onBackspace,
           ),
         ]),
       ],
@@ -287,45 +175,41 @@ class _EnterMpinScreenState extends State<EnterMpinScreen> {
 }
 
 class _Key extends StatelessWidget {
-  const _Key({this.label, this.icon, this.filled = false, required this.onTap});
+  const _Key({this.label, this.icon, this.filled = false});
 
   final String? label;
   final IconData? icon;
   final bool filled;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 49,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: filled ? _C.backspaceBg : Colors.white,
-          borderRadius: BorderRadius.circular(13),
-          border: filled ? null : Border.all(color: _C.border, width: 1),
-          boxShadow: filled
-              ? null
-              : const [
-                  BoxShadow(
-                    color: _C.shadow,
-                    blurRadius: 12,
-                    offset: Offset(0, 4),
-                  ),
-                ],
-        ),
-        child: label != null
-            ? Text(
-                label!,
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w600,
-                  color: _C.navy,
+    return Container(
+      height: 49,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: filled ? _C.backspaceBg : Colors.white,
+        borderRadius: BorderRadius.circular(13),
+        border: filled ? null : Border.all(color: _C.border, width: 1),
+        boxShadow: filled
+            ? null
+            : const [
+                BoxShadow(
+                  color: _C.shadow,
+                  blurRadius: 12,
+                  offset: Offset(0, 4),
                 ),
-              )
-            : Icon(icon, size: 22, color: _C.navy),
+              ],
       ),
+      child: label != null
+          ? Text(
+              label!,
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w600,
+                color: _C.navy,
+              ),
+            )
+          : Icon(icon, size: 22, color: _C.navy),
     );
   }
 }

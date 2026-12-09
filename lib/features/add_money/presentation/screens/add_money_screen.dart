@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:paywallet_app/app/di/injection.dart';
-import 'package:paywallet_app/features/authentication/presentation/screens/enter_mpin_screen.dart';
+import 'package:paywallet_app/app/routes/route_names.dart';
 
 // ── Design tokens ───────────────────────────────────────────────
 const _navy = Color(0xFF1B2A5E);
@@ -17,53 +15,8 @@ const _redBg = Color(0xFFFCE2E2);
 const _slate = Color(0xFF4A5470);
 const _slateBg = Color(0xFFE6E9F2);
 
-class AddMoneyScreen extends StatefulWidget {
+class AddMoneyScreen extends StatelessWidget {
   const AddMoneyScreen({super.key});
-
-  @override
-  State<AddMoneyScreen> createState() => _AddMoneyScreenState();
-}
-
-class _AddMoneyScreenState extends State<AddMoneyScreen> {
-  static const _quick = [500, 1000, 5000, 10000];
-  final _amount = TextEditingController(text: '1,000');
-  String? _error;
-
-  int get _value => int.tryParse(_amount.text.replaceAll(',', '')) ?? 0;
-
-  void _pick(int v) => setState(() {
-    _amount.text = _CommaFormatter.format(v.toString());
-    _error = null;
-  });
-
-  Future<void> _submitAddMoney() async {
-    final amount = _value;
-    if (amount < 10 || amount > 50000) {
-      setState(() => _error = 'Enter an amount between ₹10 and ₹50,000.');
-      return;
-    }
-
-    setState(() => _error = null);
-    final verified = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (_) => EnterMpinScreen(
-          initialPin: '',
-          triesLeft: 3,
-          expectedPin: Injection.currentMpin,
-        ),
-      ),
-    );
-
-    if (verified == true && mounted) {
-      Navigator.of(context).pop<int>(amount);
-    }
-  }
-
-  @override
-  void dispose() {
-    _amount.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -103,22 +56,14 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                _amountField(),
-                if (_error != null) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    _error!,
-                    style: const TextStyle(
-                      color: _red,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
+                const _AmountField(),
                 const SizedBox(height: 14),
-                _quickChips(),
+                const _QuickChips(),
                 const SizedBox(height: 16),
-                _addButton(),
+                _AddButton(
+                  onTap: () =>
+                      Navigator.of(context).pushNamed(RouteNames.enterMpin),
+                ),
                 const SizedBox(height: 18),
                 const _TestCard(),
                 const SizedBox(height: 12),
@@ -138,8 +83,13 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
       ),
     );
   }
+}
 
-  Widget _amountField() => Container(
+class _AmountField extends StatelessWidget {
+  const _AmountField();
+
+  @override
+  Widget build(BuildContext context) => Container(
     height: 44,
     padding: const EdgeInsets.symmetric(horizontal: 14),
     decoration: BoxDecoration(
@@ -154,9 +104,9 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
         ),
       ],
     ),
-    child: Row(
+    child: const Row(
       children: [
-        const Text(
+        Text(
           '₹',
           style: TextStyle(
             color: _ink,
@@ -164,30 +114,44 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
             fontWeight: FontWeight.w500,
           ),
         ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: TextField(
-            controller: _amount,
-            keyboardType: TextInputType.number,
-            onChanged: (_) => setState(() => _error = null),
-            inputFormatters: [_CommaFormatter()],
-            style: const TextStyle(
-              color: _ink,
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-            ),
-            decoration: const InputDecoration(
-              border: InputBorder.none,
-              isDense: true,
-            ),
+        SizedBox(width: 10),
+        Text(
+          '1,000',
+          style: TextStyle(
+            color: _ink,
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
           ),
         ),
       ],
     ),
   );
+}
 
-  Widget _addButton() => GestureDetector(
-    onTap: _submitAddMoney,
+class _QuickChips extends StatelessWidget {
+  const _QuickChips();
+
+  @override
+  Widget build(BuildContext context) => const Row(
+    children: [
+      Expanded(child: _Chip(label: '₹500', selected: false)),
+      SizedBox(width: 7),
+      Expanded(child: _Chip(label: '₹1,000', selected: true)),
+      SizedBox(width: 7),
+      Expanded(child: _Chip(label: '₹5,000', selected: false)),
+      SizedBox(width: 7),
+      Expanded(child: _Chip(label: '₹10,000', selected: false)),
+    ],
+  );
+}
+
+class _AddButton extends StatelessWidget {
+  final VoidCallback onTap;
+  const _AddButton({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap,
     child: Container(
       height: 50,
       decoration: BoxDecoration(
@@ -201,41 +165,22 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
           ),
         ],
       ),
-      child: Row(
+      child: const Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
-            _value > 0
-                ? 'Add ₹${_CommaFormatter.format(_value.toString())}'
-                : 'Add Money',
-            style: const TextStyle(
+            'Add ₹1,000',
+            style: TextStyle(
               color: Colors.white,
               fontSize: 15,
               fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(width: 10),
-          const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 20),
+          SizedBox(width: 10),
+          Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 20),
         ],
       ),
     ),
-  );
-
-  Widget _quickChips() => Row(
-    children: [
-      for (var i = 0; i < _quick.length; i++) ...[
-        if (i > 0) const SizedBox(width: 7),
-        Expanded(
-          child: GestureDetector(
-            onTap: () => _pick(_quick[i]),
-            child: _Chip(
-              label: '₹${_CommaFormatter.format(_quick[i].toString())}',
-              selected: _value == _quick[i],
-            ),
-          ),
-        ),
-      ],
-    ],
   );
 }
 
@@ -547,30 +492,4 @@ class _StatusRow extends StatelessWidget {
       ],
     ),
   );
-}
-
-// ── Amount formatter: 10000 → 10,000 (max 5 digits) ─────────────
-class _CommaFormatter extends TextInputFormatter {
-  static String format(String digits) {
-    final b = StringBuffer();
-    for (var i = 0; i < digits.length; i++) {
-      if (i > 0 && (digits.length - i) % 3 == 0) b.write(',');
-      b.write(digits[i]);
-    }
-    return b.toString();
-  }
-
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue old,
-    TextEditingValue now,
-  ) {
-    var d = now.text.replaceAll(RegExp(r'\D'), '');
-    if (d.length > 5) d = d.substring(0, 5);
-    final t = format(d);
-    return TextEditingValue(
-      text: t,
-      selection: TextSelection.collapsed(offset: t.length),
-    );
-  }
 }
