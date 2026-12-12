@@ -1,25 +1,5 @@
 import 'package:flutter/material.dart';
-
-/// Design tokens sampled from the mockup.
-class _C {
-  static const bg = Color(0xFF000000);
-  static const surface = Color(0xFF1C1C1E);
-  static const surfaceBorder = Color(0xFF2A2A2D);
-  static const divider = Color(0xFF1A1A1C);
-  static const textMuted = Color(0xFF9A9A9F);
-
-  static const lime = Color(0xFFB8F34D);
-  static const violet = Color(0xFF3A1FE0);
-
-  static const successBg = Color(0xFF263311);
-  static const successFg = Color(0xFFC6F26B);
-  static const checkingBg = Color(0xFF2A1F63);
-  static const checkingFg = Color(0xFFC5B8FF);
-  static const failedBg = Color(0xFF3A1F22);
-  static const failedFg = Color(0xFFF08A8A);
-  static const pendingBg = Color(0xFF38321A);
-  static const pendingFg = Color(0xFFF2D95B);
-}
+import 'package:paywallet_app/core/theme/app_colors.dart';
 
 enum TxType { added, sent, received }
 
@@ -41,16 +21,16 @@ extension on TxStatus {
     TxStatus.pending => 'Pending',
   };
   Color get bg => switch (this) {
-    TxStatus.success => _C.successBg,
-    TxStatus.stillChecking => _C.checkingBg,
-    TxStatus.failed => _C.failedBg,
-    TxStatus.pending => _C.pendingBg,
+    TxStatus.success => AppColors.successBg,
+    TxStatus.stillChecking => AppColors.checkingBg,
+    TxStatus.failed => AppColors.errorBg,
+    TxStatus.pending => AppColors.warningBg,
   };
   Color get fg => switch (this) {
-    TxStatus.success => _C.successFg,
-    TxStatus.stillChecking => _C.checkingFg,
-    TxStatus.failed => _C.failedFg,
-    TxStatus.pending => _C.pendingFg,
+    TxStatus.success => AppColors.success,
+    TxStatus.stillChecking => AppColors.checking,
+    TxStatus.failed => AppColors.error,
+    TxStatus.pending => AppColors.warning,
   };
 }
 
@@ -135,7 +115,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
     final items = _filtered;
 
     return Scaffold(
-      backgroundColor: _C.bg,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -148,12 +128,12 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
                   width: 38,
                   height: 38,
                   decoration: const BoxDecoration(
-                    color: _C.surface,
+                    color: AppColors.surface,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
                     Icons.arrow_back_rounded,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                     size: 20,
                   ),
                 ),
@@ -166,7 +146,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
                 style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.w500,
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   letterSpacing: -0.3,
                   height: 1.2,
                 ),
@@ -205,7 +185,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 22),
                 itemCount: items.length,
                 separatorBuilder: (_, __) =>
-                    const Divider(height: 1, thickness: 1, color: _C.divider),
+                    const Divider(height: 1, thickness: 1, color: AppColors.divider),
                 itemBuilder: (_, i) => _TxRow(tx: items[i]),
               ),
             ),
@@ -234,25 +214,25 @@ class _FilterPill<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<int>(
-      color: _C.surface,
+      color: AppColors.surface,
       elevation: 8,
       offset: const Offset(0, 44),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: _C.surfaceBorder),
+        side: const BorderSide(color: AppColors.border),
       ),
       onSelected: (i) => onChanged(i < 0 ? null : options[i]),
       itemBuilder: (_) => [
         const PopupMenuItem(
           value: -1,
-          child: Text('All', style: TextStyle(color: Colors.white)),
+          child: Text('All', style: TextStyle(color: AppColors.textPrimary)),
         ),
         for (var i = 0; i < options.length; i++)
           PopupMenuItem(
             value: i,
             child: Text(
               labelOf(options[i]),
-              style: const TextStyle(color: Colors.white),
+              style: const TextStyle(color: AppColors.textPrimary),
             ),
           ),
       ],
@@ -260,9 +240,9 @@ class _FilterPill<T> extends StatelessWidget {
         height: 40,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
-          color: _C.surface,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: _C.surfaceBorder, width: 1),
+          border: Border.all(color: AppColors.border, width: 1),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -274,14 +254,14 @@ class _FilterPill<T> extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w400,
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),
             const Icon(
               Icons.keyboard_arrow_down_rounded,
               size: 20,
-              color: Colors.white,
+              color: AppColors.textPrimary,
             ),
           ],
         ),
@@ -320,7 +300,7 @@ class _TxRow extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 14.5,
                     fontWeight: FontWeight.w500,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -329,7 +309,7 @@ class _TxRow extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w400,
-                    color: _C.textMuted,
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ],
@@ -344,7 +324,7 @@ class _TxRow extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 15.5,
                   fontWeight: FontWeight.w500,
-                  color: positive ? _C.lime : Colors.white,
+                  color: positive ? AppColors.primary : AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
@@ -380,11 +360,11 @@ class _Avatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg, icon) = switch (type) {
-      TxType.added => (_C.lime, Colors.black, Icons.add_rounded),
-      TxType.sent => (_C.surface, Colors.white, Icons.arrow_upward_rounded),
+      TxType.added => (AppColors.primary, AppColors.textOnPrimary, Icons.add_rounded),
+      TxType.sent => (AppColors.surface, AppColors.textPrimary, Icons.arrow_upward_rounded),
       TxType.received => (
-        _C.violet,
-        Colors.white,
+        AppColors.secondary,
+        AppColors.textPrimary,
         Icons.arrow_downward_rounded,
       ),
     };

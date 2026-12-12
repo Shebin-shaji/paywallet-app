@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:paywallet_app/app/routes/route_names.dart';
+import 'package:paywallet_app/core/theme/app_colors.dart';
 import 'package:paywallet_app/core/widgets/custom_primary_appbar.dart';
 import 'package:paywallet_app/core/widgets/custom_primary_button.dart';
 
@@ -26,7 +27,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.background,
       appBar: const CustomPrimaryAppbar(),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
@@ -36,7 +37,7 @@ class _LoginScreenState extends State<LoginScreen> {
             const Text(
               'Sign in to\nPayWallet',
               style: TextStyle(
-                color: Colors.white,
+                color: AppColors.textPrimary,
                 fontSize: 40,
                 height: 1.15,
                 fontWeight: FontWeight.w400,
@@ -47,7 +48,7 @@ class _LoginScreenState extends State<LoginScreen> {
             const Text(
               'A simple and secure wallet for everyday payments.',
               style: TextStyle(
-                color: Color(0xFF9B9B9B),
+                color: AppColors.textMuted,
                 fontSize: 15,
                 height: 1.3,
               ),
@@ -70,7 +71,7 @@ class _FormCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
-      color: const Color(0xFF1E1E1E),
+      color: AppColors.surfaceElevated,
       borderRadius: BorderRadius.circular(24),
     ),
     child: Column(
@@ -78,16 +79,16 @@ class _FormCard extends StatelessWidget {
       children: [
         const Text(
           'Phone number',
-          style: TextStyle(color: Color(0xFFA8A8A8), fontSize: 13),
+          style: TextStyle(color: AppColors.textLabel, fontSize: 13),
         ),
         const SizedBox(height: 10),
         Container(
           height: 48,
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
-            color: const Color(0xFF121212),
+            color: AppColors.inputFill,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFF2E2E2E), width: 1),
+            border: Border.all(color: AppColors.inputBorder, width: 1),
           ),
           child: Row(
             children: [
@@ -95,25 +96,25 @@ class _FormCard extends StatelessWidget {
               const SizedBox(width: 8),
               const Text(
                 '+91',
-                style: TextStyle(color: Colors.white, fontSize: 15),
+                style: TextStyle(color: AppColors.textPrimary, fontSize: 15),
               ),
               const SizedBox(width: 12),
               const Icon(
                 Icons.chevron_right_rounded,
                 size: 16,
-                color: Color(0xFF9B9B9B),
+                color: AppColors.textMuted,
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: TextField(
                   controller: controller,
                   keyboardType: TextInputType.phone,
-                  cursorColor: Colors.white,
-                  style: const TextStyle(color: Colors.white, fontSize: 15.5),
+                  cursorColor: AppColors.textPrimary,
+                  style: const TextStyle(color: AppColors.textPrimary, fontSize: 15.5),
                   decoration: const InputDecoration(
                     hintText: '98765 43210',
                     hintStyle: TextStyle(
-                      color: Color(0xFF6E6E6E),
+                      color: AppColors.textHint,
                       fontSize: 15.5,
                     ),
                     border: InputBorder.none,

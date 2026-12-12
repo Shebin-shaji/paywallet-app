@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:paywallet_app/app/routes/route_names.dart';
+import 'package:paywallet_app/core/theme/app_colors.dart';
 import 'package:paywallet_app/core/widgets/custom_primary_appbar.dart';
 import 'package:paywallet_app/core/widgets/custom_primary_button.dart';
-
-const _lime = Color(0xFFC1F25A);
-const _grey = Color(0xFF9B9B9B);
 
 class SetMpinScreen extends StatefulWidget {
   const SetMpinScreen({super.key});
@@ -46,7 +44,7 @@ class _SetMpinScreenState extends State<SetMpinScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.background,
       appBar: const CustomPrimaryAppbar(),
       body: Column(
         children: [
@@ -59,7 +57,7 @@ class _SetMpinScreenState extends State<SetMpinScreen> {
                   const Text(
                     'Set your MPIN',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontSize: 40,
                       height: 1.15,
                       fontWeight: FontWeight.w400,
@@ -69,7 +67,7 @@ class _SetMpinScreenState extends State<SetMpinScreen> {
                   const SizedBox(height: 22),
                   const Text(
                     'Create a 4-digit MPIN to keep your wallet secure.',
-                    style: TextStyle(color: _grey, fontSize: 15, height: 1.3),
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 15, height: 1.3),
                   ),
                   const SizedBox(height: 24),
                   const _Label('Enter MPIN'),
@@ -103,7 +101,7 @@ class _Label extends StatelessWidget {
   Widget build(BuildContext context) => Text(
     text,
     style: const TextStyle(
-      color: Colors.white,
+      color: AppColors.textPrimary,
       fontSize: 13,
       fontWeight: FontWeight.w500,
     ),
@@ -153,10 +151,10 @@ class _PinRow extends StatelessWidget {
                         height: 56,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1C1C1C),
+                          color: AppColors.surface,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: isActive ? _lime : const Color(0xFF2A2A2A),
+                            color: isActive ? AppColors.primary : AppColors.border,
                             width: 1,
                           ),
                         ),
@@ -165,7 +163,7 @@ class _PinRow extends StatelessWidget {
                                 width: 11,
                                 height: 11,
                                 decoration: const BoxDecoration(
-                                  color: Colors.white,
+                                  color: AppColors.textPrimary,
                                   shape: BoxShape.circle,
                                 ),
                               )
@@ -191,7 +189,7 @@ class _InfoCard extends StatelessWidget {
     width: double.infinity,
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: const Color(0xFF1E1E1E),
+      color: AppColors.surfaceElevated,
       borderRadius: BorderRadius.circular(22),
     ),
     child: const Row(
@@ -199,7 +197,7 @@ class _InfoCard extends StatelessWidget {
       children: [
         Padding(
           padding: EdgeInsets.only(top: 2),
-          child: Icon(Icons.lock_outline_rounded, size: 18, color: _lime),
+          child: Icon(Icons.lock_outline_rounded, size: 18, color: AppColors.primary),
         ),
         SizedBox(width: 14),
         Expanded(
@@ -209,7 +207,7 @@ class _InfoCard extends StatelessWidget {
               Text(
                 'Unlocking PayWallet',
                 style: TextStyle(
-                  color: _lime,
+                  color: AppColors.primary,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -217,7 +215,7 @@ class _InfoCard extends StatelessWidget {
               SizedBox(height: 4),
               Text(
                 'We’ll ask for your MPIN again when you return to the app.',
-                style: TextStyle(color: _grey, fontSize: 11.5, height: 1.35),
+                style: TextStyle(color: AppColors.textMuted, fontSize: 11.5, height: 1.35),
               ),
             ],
           ),

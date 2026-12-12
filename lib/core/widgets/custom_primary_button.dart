@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:paywallet_app/core/theme/app_colors.dart';
 
 class CustomPrimaryButton extends StatelessWidget {
   final String text;
@@ -13,7 +14,7 @@ class CustomPrimaryButton extends StatelessWidget {
           height: 52,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: const Color(0xFFC1F25A),
+            color: AppColors.primary,
             borderRadius: BorderRadius.circular(26),
           ),
           child: Row(
@@ -21,9 +22,9 @@ class CustomPrimaryButton extends StatelessWidget {
             children: [
               Text(text,
                   style: const TextStyle(
-                      color: Colors.black, fontSize: 15, fontWeight: FontWeight.w500)),
+                      color: AppColors.textOnPrimary, fontSize: 15, fontWeight: FontWeight.w500)),
               const SizedBox(width: 12),
-               Icon(icon ?? Icons.north_east_rounded, size: 17, color: Colors.black),
+               Icon(icon ?? Icons.north_east_rounded, size: 17, color: AppColors.textOnPrimary),
             ],
           ),
         ),

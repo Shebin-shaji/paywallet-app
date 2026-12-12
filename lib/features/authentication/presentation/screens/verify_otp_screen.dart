@@ -3,11 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:paywallet_app/app/routes/route_names.dart';
+import 'package:paywallet_app/core/theme/app_colors.dart';
 import 'package:paywallet_app/core/widgets/custom_primary_appbar.dart';
 import 'package:paywallet_app/core/widgets/custom_primary_button.dart';
-
-const _lime = Color(0xFFC1F25A);
-const _grey = Color(0xFF9B9B9B);
 
 class VerifyOtpScreen extends StatefulWidget {
   final String phone;
@@ -56,7 +54,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
     final mm = (_left ~/ 60).toString().padLeft(2, '0');
     final ss = (_left % 60).toString().padLeft(2, '0');
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.background,
       appBar: const CustomPrimaryAppbar(enableBack: true),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
@@ -66,7 +64,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
             const Text(
               'Verify OTP',
               style: TextStyle(
-                color: Colors.white,
+                color: AppColors.textPrimary,
                 fontSize: 40,
                 height: 1.15,
                 fontWeight: FontWeight.w400,
@@ -76,13 +74,13 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
             const SizedBox(height: 22),
             Text.rich(
               TextSpan(
-                style: const TextStyle(color: _grey, fontSize: 15, height: 1.3),
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 15, height: 1.3),
                 children: [
                   const TextSpan(text: 'We’ve sent a 6-digit code to\n'),
                   TextSpan(
                     text: '${widget.phone}.',
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -101,17 +99,17 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E1E1E),
+                    color: AppColors.surfaceElevated,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: const Color(0xFF2A2A2A),
+                      color: AppColors.border,
                       width: 1,
                     ),
                   ),
                   child: Text(
                     _left > 0 ? 'Resend OTP in $mm:$ss' : 'Resend OTP',
                     style: TextStyle(
-                      color: _left > 0 ? const Color(0xFFA8A8A8) : _lime,
+                      color: _left > 0 ? AppColors.textLabel : AppColors.primary,
                       fontSize: 11,
                     ),
                   ),
@@ -174,17 +172,17 @@ class _OtpBoxes extends StatelessWidget {
                         height: 56,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1C1C1C),
+                          color: AppColors.surface,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: isActive ? _lime : const Color(0xFF2A2A2A),
+                            color: isActive ? AppColors.primary : AppColors.border,
                             width: 1,
                           ),
                         ),
                         child: Text(
                           i < text.length ? text[i] : '',
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                             fontSize: 20,
                             fontWeight: FontWeight.w400,
                           ),

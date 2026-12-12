@@ -1,14 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:paywallet_app/app/routes/route_names.dart';
+import 'package:paywallet_app/core/theme/app_colors.dart';
 import 'package:paywallet_app/core/widgets/custom_primary_appbar.dart';
-
-const _lime = Color(0xFFC1F25A);
-const _indigo = Color(0xFF3D22E0);
-const _grey = Color(0xFF9B9B9B);
-const _greenTxt = Color(0xFF2E6B45);
-const _greenBg = Color(0xFFE3F1E7);
-const _amberTxt = Color(0xFF7A5200);
-const _amberBg = Color(0xFFFCEBC4);
 
 enum _Kind { received, sent, added }
 
@@ -19,7 +12,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.background,
       appBar: const CustomPrimaryAppbar(),
       body: Column(
         children: [
@@ -28,7 +21,7 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: 8),
           const Text(
             'Wallet Balance',
-            style: TextStyle(color: _grey, fontSize: 13),
+            style: TextStyle(color: AppColors.textMuted, fontSize: 13),
           ),
           const SizedBox(height: 10),
           const _Balance(),
@@ -41,8 +34,8 @@ class HomeScreen extends StatelessWidget {
                   child: _ActionBtn(
                     text: 'Send Money',
                     icon: Icons.north_east_rounded,
-                    bg: _lime,
-                    fg: Colors.black,
+                    bg: AppColors.primary,
+                    fg: AppColors.textOnPrimary,
                     onTap: () =>
                         Navigator.of(context).pushNamed(RouteNames.sendMoney),
                   ),
@@ -52,8 +45,8 @@ class HomeScreen extends StatelessWidget {
                   child: _ActionBtn(
                     text: 'Add Money',
                     icon: Icons.add_rounded,
-                    bg: _indigo,
-                    fg: Colors.white,
+                    bg: AppColors.secondary,
+                    fg: AppColors.textPrimary,
                     onTap: () =>
                         Navigator.of(context).pushNamed(RouteNames.addMoney),
                   ),
@@ -83,12 +76,12 @@ class _SandboxChip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
     decoration: BoxDecoration(
-      color: const Color(0xFF1E1E1E),
+      color: AppColors.surfaceElevated,
       borderRadius: BorderRadius.circular(20),
     ),
     child: const Text(
       'Sandbox, no real money',
-      style: TextStyle(color: Color(0xFFBDBDBD), fontSize: 11),
+      style: TextStyle(color: AppColors.textChip, fontSize: 11),
     ),
   );
 }
@@ -104,7 +97,7 @@ class _Balance extends StatelessWidget {
       child: Text(
         '₹12,500.00',
         style: TextStyle(
-          color: Colors.white,
+          color: AppColors.textPrimary,
           fontSize: 54,
           height: 1.1,
           fontWeight: FontWeight.w400,
@@ -168,7 +161,7 @@ class _VerifyBanner extends StatelessWidget {
 
       padding: const EdgeInsets.fromLTRB(14, 0, 16, 0),
       decoration: const BoxDecoration(
-        color: Color(0xFF1E1E1E),
+        color: AppColors.surfaceElevated,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Row(
@@ -177,13 +170,13 @@ class _VerifyBanner extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: const BoxDecoration(
-              color: _lime,
+              color: AppColors.primary,
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.schedule_rounded,
               size: 20,
-              color: Colors.black,
+              color: AppColors.textOnPrimary,
             ),
           ),
           const SizedBox(width: 14),
@@ -195,7 +188,7 @@ class _VerifyBanner extends StatelessWidget {
                 Text(
                   '1 transfer being verified',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                   ),
@@ -203,7 +196,7 @@ class _VerifyBanner extends StatelessWidget {
                 SizedBox(height: 3),
                 Text(
                   'Still checking',
-                  style: TextStyle(color: _grey, fontSize: 11.5),
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 11.5),
                 ),
               ],
             ),
@@ -211,7 +204,7 @@ class _VerifyBanner extends StatelessWidget {
           const Icon(
             Icons.chevron_right_rounded,
             size: 22,
-            color: Colors.white,
+            color: AppColors.textPrimary,
           ),
         ],
       ),
@@ -228,7 +221,7 @@ class _ActivitySheet extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 18),
     decoration: const BoxDecoration(
-      color: Colors.white,
+      color: AppColors.lightSurface,
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
     child: Column(
@@ -241,7 +234,7 @@ class _ActivitySheet extends StatelessWidget {
             const Text(
               'Activity',
               style: TextStyle(
-                color: Color(0xFF111111),
+                color: AppColors.textDark,
                 fontSize: 26,
                 fontWeight: FontWeight.w500,
               ),
@@ -253,13 +246,17 @@ class _ActivitySheet extends StatelessWidget {
                   Text(
                     'View all',
                     style: TextStyle(
-                      color: _indigo,
+                      color: AppColors.secondary,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   SizedBox(width: 4),
-                  Icon(Icons.chevron_right_rounded, size: 18, color: _indigo),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 18,
+                    color: AppColors.secondary,
+                  ),
                 ],
               ),
             ),
@@ -307,15 +304,29 @@ class _TxRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg, icon) = switch (kind) {
-      _Kind.received => (_indigo, Colors.white, Icons.arrow_downward_rounded),
-      _Kind.sent => (_lime, Colors.black, Icons.arrow_upward_rounded),
-      _Kind.added => (Colors.black, Colors.white, Icons.add_rounded),
+      _Kind.received => (
+        AppColors.secondary,
+        AppColors.textPrimary,
+        Icons.arrow_downward_rounded,
+      ),
+      _Kind.sent => (
+        AppColors.primary,
+        AppColors.textOnPrimary,
+        Icons.arrow_upward_rounded,
+      ),
+      _Kind.added => (
+        AppColors.background,
+        AppColors.textPrimary,
+        Icons.add_rounded,
+      ),
     };
     final pending = status == 'Pending';
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14),
       decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: Color(0xFFE8E8E8), width: 1)),
+        border: Border(
+          top: BorderSide(color: AppColors.lightDivider, width: 1),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -334,7 +345,7 @@ class _TxRow extends StatelessWidget {
                 Text(
                   title,
                   style: const TextStyle(
-                    color: Color(0xFF111111),
+                    color: AppColors.textDark,
                     fontSize: 13,
                     height: 1.2,
                     fontWeight: FontWeight.w600,
@@ -344,7 +355,7 @@ class _TxRow extends StatelessWidget {
                 Text(
                   date,
                   style: const TextStyle(
-                    color: Color(0xFF7A7A7A),
+                    color: AppColors.textSubtle,
                     fontSize: 11.5,
                   ),
                 ),
@@ -359,8 +370,8 @@ class _TxRow extends StatelessWidget {
                 amount,
                 style: TextStyle(
                   color: kind == _Kind.sent
-                      ? const Color(0xFF111111)
-                      : _greenTxt,
+                      ? AppColors.textDark
+                      : AppColors.lightSuccess,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
@@ -372,13 +383,17 @@ class _TxRow extends StatelessWidget {
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: pending ? _amberBg : _greenBg,
+                  color: pending
+                      ? AppColors.lightWarningBg
+                      : AppColors.lightSuccessBg,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Text(
                   status,
                   style: TextStyle(
-                    color: pending ? _amberTxt : _greenTxt,
+                    color: pending
+                        ? AppColors.lightWarning
+                        : AppColors.lightSuccess,
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
                   ),

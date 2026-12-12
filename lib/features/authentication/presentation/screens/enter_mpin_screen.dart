@@ -1,20 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:paywallet_app/core/theme/app_colors.dart';
 import 'package:paywallet_app/core/widgets/custom_primary_appbar.dart';
 import 'package:paywallet_app/core/widgets/custom_primary_button.dart';
-
-// TODO: fix these imports to wherever your shared widgets live.
-// import 'package:your_app/widgets/custom_primary_app_bar.dart';
-// import 'package:your_app/widgets/custom_primary_button.dart';
-
-/// Design tokens sampled from the mockup.
-class _C {
-  static const bg = Color(0xFF000000);
-  static const surface = Color(0xFF1C1C1E);
-  static const border = Color(0xFF2A2A2D);
-  static const muted = Color(0xFF9A9A9F);
-  static const lime = Color(0xFFC4F54D);
-}
 
 class EnterMpinScreen extends StatefulWidget {
   const EnterMpinScreen({super.key, this.initialPin = '123', this.onConfirm});
@@ -50,7 +38,7 @@ class _EnterMpinScreenState extends State<EnterMpinScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _C.bg,
+      backgroundColor: AppColors.background,
       // Existing app bar — only the title is passed.
       appBar: CustomPrimaryAppbar(),
       body: SafeArea(
@@ -63,13 +51,13 @@ class _EnterMpinScreenState extends State<EnterMpinScreen> {
                 width: 64,
                 height: 64,
                 decoration: const BoxDecoration(
-                  color: _C.surface,
+                  color: AppColors.surface,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.lock_outline_rounded,
                   size: 22,
-                  color: _C.lime,
+                  color: AppColors.primary,
                 ),
               ),
               const SizedBox(height: 20),
@@ -78,7 +66,7 @@ class _EnterMpinScreenState extends State<EnterMpinScreen> {
                 style: TextStyle(
                   fontSize: 40,
                   fontWeight: FontWeight.w400,
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   letterSpacing: -0.6,
                   height: 1.2,
                 ),
@@ -89,7 +77,7 @@ class _EnterMpinScreenState extends State<EnterMpinScreen> {
                 style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w400,
-                  color: _C.muted,
+                  color: AppColors.textSecondary,
                 ),
               ),
               const SizedBox(height: 22),
@@ -125,10 +113,10 @@ class _EnterMpinScreenState extends State<EnterMpinScreen> {
                         height: 58,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: _C.surface,
+                          color: AppColors.surface,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: active ? _C.lime : _C.border,
+                            color: active ? AppColors.primary : AppColors.border,
                             width: 1,
                           ),
                         ),
@@ -137,7 +125,7 @@ class _EnterMpinScreenState extends State<EnterMpinScreen> {
                                 width: 11,
                                 height: 11,
                                 decoration: const BoxDecoration(
-                                  color: Colors.white,
+                                  color: AppColors.textPrimary,
                                   shape: BoxShape.circle,
                                 ),
                               )

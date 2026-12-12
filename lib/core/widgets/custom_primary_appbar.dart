@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:paywallet_app/core/theme/app_colors.dart';
 
 class CustomPrimaryAppbar extends StatelessWidget
     implements PreferredSizeWidget {
@@ -10,7 +11,7 @@ class CustomPrimaryAppbar extends StatelessWidget
 
   @override
   Widget build(BuildContext context) => AppBar(
-    backgroundColor: Colors.black,
+    backgroundColor: AppColors.background,
     surfaceTintColor: Colors.transparent,
     elevation: 0,
     scrolledUnderElevation: 0,
@@ -23,14 +24,14 @@ class CustomPrimaryAppbar extends StatelessWidget
             icon: const Icon(
               Icons.arrow_back_ios_new_rounded,
               size: 18,
-              color: Colors.white,
+              color: AppColors.textPrimary,
             ),
           )
         : null,
     title: const Text(
       'PayWallet',
       style: TextStyle(
-        color: Colors.white,
+        color: AppColors.textPrimary,
         fontSize: 18,
         fontWeight: FontWeight.w400,
       ),

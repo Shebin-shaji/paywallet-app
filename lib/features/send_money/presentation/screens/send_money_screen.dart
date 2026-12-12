@@ -1,19 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:paywallet_app/core/theme/app_colors.dart';
 import 'package:paywallet_app/core/widgets/custom_primary_button.dart';
-
-// TODO: fix this import to wherever your button lives.
-// import 'package:your_app/widgets/custom_primary_button.dart';
-
-/// Design tokens sampled from the mockup.
-class _C {
-  static const bg = Color(0xFF000000);
-  static const surface = Color(0xFF1C1C1E);
-  static const muted = Color(0xFF9A9A9F);
-  static const label = Color(0xFFA5A5AA);
-  static const contactBg = Color(0xFF2E2552);
-  static const contactIcon = Color(0xFFC9BCFF);
-}
 
 class SendMoneyScreen extends StatefulWidget {
   const SendMoneyScreen({
@@ -61,7 +49,7 @@ class _SendMoneyScreenState extends State<SendMoneyScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _C.bg,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 27),
@@ -75,12 +63,12 @@ class _SendMoneyScreenState extends State<SendMoneyScreen> {
                   width: 38,
                   height: 38,
                   decoration: const BoxDecoration(
-                    color: _C.surface,
+                    color: AppColors.surface,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
                     Icons.arrow_back_rounded,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                     size: 18,
                   ),
                 ),
@@ -91,7 +79,7 @@ class _SendMoneyScreenState extends State<SendMoneyScreen> {
                 style: TextStyle(
                   fontSize: 36,
                   fontWeight: FontWeight.w400,
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   letterSpacing: -0.5,
                   height: 1.2,
                 ),
@@ -102,7 +90,7 @@ class _SendMoneyScreenState extends State<SendMoneyScreen> {
                 style: TextStyle(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w400,
-                  color: _C.muted,
+                  color: AppColors.textSecondary,
                 ),
               ),
               const SizedBox(height: 20),
@@ -126,7 +114,7 @@ class _SendMoneyScreenState extends State<SendMoneyScreen> {
       height: 80,
       padding: const EdgeInsets.fromLTRB(16, 0, 14, 0),
       decoration: BoxDecoration(
-        color: _C.surface,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -138,7 +126,7 @@ class _SendMoneyScreenState extends State<SendMoneyScreen> {
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w400,
-              color: _C.label,
+              color: AppColors.textLabel,
             ),
           ),
           const SizedBox(height: 6),
@@ -156,14 +144,14 @@ class _SendMoneyScreenState extends State<SendMoneyScreen> {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w400,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     SizedBox(width: 6),
                     Icon(
                       Icons.keyboard_arrow_down_rounded,
                       size: 16,
-                      color: _C.muted,
+                      color: AppColors.textSecondary,
                     ),
                   ],
                 ),
@@ -173,12 +161,12 @@ class _SendMoneyScreenState extends State<SendMoneyScreen> {
                 child: TextField(
                   controller: _phoneCtrl,
                   keyboardType: TextInputType.phone,
-                  cursorColor: Colors.white,
+                  cursorColor: AppColors.textPrimary,
                   inputFormatters: [_PhoneFormatter()],
                   style: const TextStyle(
                     fontSize: 19,
                     fontWeight: FontWeight.w400,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                   ),
                   decoration: const InputDecoration(
                     isCollapsed: true,
@@ -192,13 +180,13 @@ class _SendMoneyScreenState extends State<SendMoneyScreen> {
                   width: 34,
                   height: 34,
                   decoration: const BoxDecoration(
-                    color: _C.contactBg,
+                    color: AppColors.contactBg,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
                     Icons.person_outline_rounded,
                     size: 17,
-                    color: _C.contactIcon,
+                    color: AppColors.contactIcon,
                   ),
                 ),
               ),
@@ -213,7 +201,7 @@ class _SendMoneyScreenState extends State<SendMoneyScreen> {
     const valueStyle = TextStyle(
       fontSize: 35,
       fontWeight: FontWeight.w400,
-      color: Colors.white,
+      color: AppColors.textPrimary,
       letterSpacing: -0.5,
       height: 1.15,
     );
@@ -223,7 +211,7 @@ class _SendMoneyScreenState extends State<SendMoneyScreen> {
       height: 92,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: _C.surface,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -235,14 +223,14 @@ class _SendMoneyScreenState extends State<SendMoneyScreen> {
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w400,
-              color: _C.label,
+              color: AppColors.textLabel,
             ),
           ),
           const SizedBox(height: 4),
           TextField(
             controller: _amountCtrl,
             keyboardType: TextInputType.number,
-            cursorColor: Colors.white,
+            cursorColor: AppColors.textPrimary,
             inputFormatters: [
               FilteringTextInputFormatter.digitsOnly,
               _InrFormatter(maxDigits: 6),
@@ -277,9 +265,9 @@ class _IndiaFlag extends StatelessWidget {
           children: [
             Column(
               children: [
-                Expanded(child: Container(color: const Color(0xFFFF9933))),
-                Expanded(child: Container(color: Colors.white)),
-                Expanded(child: Container(color: const Color(0xFF138808))),
+                Expanded(child: Container(color: AppColors.flagSaffron)),
+                Expanded(child: Container(color: AppColors.lightSurface)),
+                Expanded(child: Container(color: AppColors.flagGreen)),
               ],
             ),
             Container(
@@ -287,7 +275,7 @@ class _IndiaFlag extends StatelessWidget {
               height: 3,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                color: Color(0xFF000080),
+                color: AppColors.flagNavy,
               ),
             ),
           ],

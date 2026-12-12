@@ -1,18 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:paywallet_app/app/routes/route_names.dart';
+import 'package:paywallet_app/core/theme/app_colors.dart';
 import 'package:paywallet_app/core/widgets/custom_primary_button.dart';
-
-// TODO: fix this import to wherever your button lives.
-// import 'package:your_app/widgets/custom_primary_button.dart';
-
-/// Design tokens sampled from the mockup.
-class _C {
-  static const bg = Color(0xFF000000);
-  static const surface = Color(0xFF1C1C1E);
-  static const muted = Color(0xFF8E8E93);
-  static const lime = Color(0xFFC4F54D);
-}
 
 class AddMoneyScreen extends StatefulWidget {
   const AddMoneyScreen({super.key, this.initialAmount = 1000, this.onAddMoney});
@@ -53,7 +43,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _C.bg,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 26),
@@ -67,12 +57,12 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
                   width: 38,
                   height: 38,
                   decoration: const BoxDecoration(
-                    color: _C.surface,
+                    color: AppColors.surface,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
                     Icons.arrow_back_rounded,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                     size: 18,
                   ),
                 ),
@@ -83,7 +73,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
                 style: TextStyle(
                   fontSize: 36,
                   fontWeight: FontWeight.w400,
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   letterSpacing: -0.5,
                   height: 1.2,
                 ),
@@ -94,7 +84,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
                 style: TextStyle(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w400,
-                  color: _C.muted,
+                  color: AppColors.textSecondary,
                 ),
               ),
               const SizedBox(height: 14),
@@ -107,7 +97,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w400,
-                  color: _C.muted,
+                  color: AppColors.textSecondary,
                 ),
               ),
               const Spacer(),
@@ -131,7 +121,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
       height: 90,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: _C.surface,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -143,14 +133,14 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w400,
-              color: _C.muted,
+              color: AppColors.textSecondary,
             ),
           ),
           const SizedBox(height: 2),
           TextField(
             controller: _ctrl,
             keyboardType: TextInputType.number,
-            cursorColor: _C.lime,
+            cursorColor: AppColors.primary,
             onChanged: (_) => setState(() {}),
             inputFormatters: [
               FilteringTextInputFormatter.digitsOnly,
@@ -159,7 +149,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
             style: const TextStyle(
               fontSize: 35,
               fontWeight: FontWeight.w400,
-              color: Colors.white,
+              color: AppColors.textPrimary,
               letterSpacing: -0.5,
               height: 1.15,
             ),
@@ -170,7 +160,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
               prefixStyle: TextStyle(
                 fontSize: 35,
                 fontWeight: FontWeight.w400,
-                color: Colors.white,
+                color: AppColors.textPrimary,
                 letterSpacing: -0.5,
                 height: 1.15,
               ),
@@ -218,7 +208,7 @@ class _Chip extends StatelessWidget {
         height: 38,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? _C.lime : _C.surface,
+          color: selected ? AppColors.primary : AppColors.surface,
           borderRadius: BorderRadius.circular(24),
         ),
         child: Text(
@@ -226,7 +216,7 @@ class _Chip extends StatelessWidget {
           style: TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.w400,
-            color: selected ? Colors.black : Colors.white,
+            color: selected ? AppColors.textOnPrimary : AppColors.textPrimary,
           ),
         ),
       ),

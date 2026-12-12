@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:paywallet_app/app/routes/route_names.dart';
 import 'package:paywallet_app/core/constants/app_constants.dart';
+import 'package:paywallet_app/core/theme/app_colors.dart';
 import 'package:paywallet_app/features/authentication/presentation/screens/login_screen.dart';
 
 /// Displays the PayWallet branded splash artwork with a matching loading
@@ -58,7 +59,7 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FF),
+      backgroundColor: AppColors.splashBackground,
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -88,10 +89,10 @@ class _SplashLoadingIndicator extends StatelessWidget {
 
   final Animation<double> animation;
 
-  static const _navyDeep = Colors.green;
-  static const _brandBlue = Colors.green;
-  static const _skyBlue = Colors.green;
-  static const _trackColor = Colors.green;
+  static const _navyDeep = AppColors.splashIndicator;
+  static const _brandBlue = AppColors.splashIndicator;
+  static const _skyBlue = AppColors.splashIndicator;
+  static const _trackColor = AppColors.splashIndicator;
 
   @override
   Widget build(BuildContext context) {
