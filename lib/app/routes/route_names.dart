@@ -8,6 +8,5 @@ abstract final class RouteNames {
   static const String transactions = '/transactions';
   static const String addMoney = '/add-money';
   static const String sendMoney = '/send-money';
-  static const String transferConfirmation = '/transfer-confirmation';
 }
 

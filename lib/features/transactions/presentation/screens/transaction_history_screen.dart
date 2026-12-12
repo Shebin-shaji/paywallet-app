@@ -1,331 +1,413 @@
 import 'package:flutter/material.dart';
 
-const _navy = Color(0xFF1B2A5E);
-const _ink = Color(0xFF0F1B3D);
-const _grey = Color(0xFF5F6780);
-const _border = Color(0xFFDCE1EE);
-const _divider = Color(0xFFECEFF5);
-const _green = Color(0xFF1E8E4E);
-const _greenBg = Color(0xFFDDF3E4);
-const _red = Color(0xFFC0392B);
-const _redBg = Color(0xFFFADBDB);
+/// Design tokens sampled from the mockup.
+class _C {
+  static const bg = Color(0xFF000000);
+  static const surface = Color(0xFF1C1C1E);
+  static const surfaceBorder = Color(0xFF2A2A2D);
+  static const divider = Color(0xFF1A1A1C);
+  static const textMuted = Color(0xFF9A9A9F);
 
-// ── Model ───────────────────────────────────────────────────────
-enum TxKind { added, sent, received }
+  static const lime = Color(0xFFB8F34D);
+  static const violet = Color(0xFF3A1FE0);
 
-enum TxStatus { success, checking, failed, pending }
-
-class TxItem {
-  final TxKind kind;
-  final String title, date, amount, ref;
-  final TxStatus status;
-  const TxItem(
-    this.kind,
-    this.title,
-    this.date,
-    this.amount,
-    this.status, [
-    this.ref = 'PW8F7D2K4N9',
-  ]);
-  bool get isDebit => kind == TxKind.sent;
+  static const successBg = Color(0xFF263311);
+  static const successFg = Color(0xFFC6F26B);
+  static const checkingBg = Color(0xFF2A1F63);
+  static const checkingFg = Color(0xFFC5B8FF);
+  static const failedBg = Color(0xFF3A1F22);
+  static const failedFg = Color(0xFFF08A8A);
+  static const pendingBg = Color(0xFF38321A);
+  static const pendingFg = Color(0xFFF2D95B);
 }
 
-const _sample = [
-  TxItem(
-    TxKind.added,
-    'Money added',
-    '28 Jan, 10:24 AM',
-    '₹1,000',
-    TxStatus.success,
+enum TxType { added, sent, received }
+
+enum TxStatus { success, stillChecking, failed, pending }
+
+extension on TxType {
+  String get label => switch (this) {
+    TxType.added => 'Added',
+    TxType.sent => 'Sent',
+    TxType.received => 'Received',
+  };
+}
+
+extension on TxStatus {
+  String get label => switch (this) {
+    TxStatus.success => 'Success',
+    TxStatus.stillChecking => 'Still checking',
+    TxStatus.failed => 'Failed',
+    TxStatus.pending => 'Pending',
+  };
+  Color get bg => switch (this) {
+    TxStatus.success => _C.successBg,
+    TxStatus.stillChecking => _C.checkingBg,
+    TxStatus.failed => _C.failedBg,
+    TxStatus.pending => _C.pendingBg,
+  };
+  Color get fg => switch (this) {
+    TxStatus.success => _C.successFg,
+    TxStatus.stillChecking => _C.checkingFg,
+    TxStatus.failed => _C.failedFg,
+    TxStatus.pending => _C.pendingFg,
+  };
+}
+
+class Transaction {
+  const Transaction({
+    required this.type,
+    required this.title,
+    required this.date,
+    required this.amount,
+    required this.status,
+  });
+
+  final TxType type;
+  final String title;
+  final String date;
+  final int amount;
+  final TxStatus status;
+}
+
+const _sample = <Transaction>[
+  Transaction(
+    type: TxType.added,
+    title: 'Money added',
+    date: '28 Jan, 10:24 AM',
+    amount: 1000,
+    status: TxStatus.success,
   ),
-  TxItem(
-    TxKind.sent,
-    'Sent to +91 99887 66554',
-    '28 Jan, 09:10 AM',
-    '₹500',
-    TxStatus.checking,
-    'PW3K9D1L7QA',
+  Transaction(
+    type: TxType.sent,
+    title: 'Sent to +91 99887 66554',
+    date: '28 Jan, 09:10 AM',
+    amount: 500,
+    status: TxStatus.stillChecking,
   ),
-  TxItem(
-    TxKind.received,
-    'Received from +91 91234 56780',
-    '27 Jan, 08:45 PM',
-    '₹2,000',
-    TxStatus.success,
-    'PW7M2X8C5RB',
+  Transaction(
+    type: TxType.received,
+    title: 'Received from +91 91234 56780',
+    date: '27 Jan, 08:45 PM',
+    amount: 2000,
+    status: TxStatus.success,
   ),
-  TxItem(
-    TxKind.sent,
-    'Sent to +91 90000 11223',
-    '27 Jan, 06:12 PM',
-    '₹750',
-    TxStatus.failed,
-    'PW1Q6V4N0ZT',
+  Transaction(
+    type: TxType.sent,
+    title: 'Sent to +91 90000 11223',
+    date: '27 Jan, 06:12 PM',
+    amount: 750,
+    status: TxStatus.failed,
   ),
-  TxItem(
-    TxKind.added,
-    'Money added',
-    '26 Jan, 01:30 PM',
-    '₹500',
-    TxStatus.pending,
-    'PW9H5B2E8WY',
+  Transaction(
+    type: TxType.added,
+    title: 'Money added',
+    date: '26 Jan, 01:30 PM',
+    amount: 500,
+    status: TxStatus.pending,
   ),
 ];
 
-// ── Screen ──────────────────────────────────────────────────────
-class TransactionHistoryScreen extends StatelessWidget {
-  const TransactionHistoryScreen({super.key});
+class TransactionHistoryScreen extends StatefulWidget {
+  const TransactionHistoryScreen({super.key, this.transactions = _sample});
+
+  final List<Transaction> transactions;
+
+  @override
+  State<TransactionHistoryScreen> createState() =>
+      _TransactionHistoryScreenState();
+}
+
+class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
+  TxType? _type;
+  TxStatus? _status;
+
+  List<Transaction> get _filtered => widget.transactions
+      .where(
+        (t) =>
+            (_type == null || t.type == _type) &&
+            (_status == null || t.status == _status),
+      )
+      .toList();
 
   @override
   Widget build(BuildContext context) {
+    final items = _filtered;
+
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Colors.white, Color(0xFFF3F5FC)],
-          ),
+      backgroundColor: _C.bg,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 12, 22, 0),
+              child: GestureDetector(
+                onTap: () => Navigator.maybePop(context),
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: const BoxDecoration(
+                    color: _C.surface,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.arrow_back_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+              ),
+            ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(22, 14, 22, 0),
+              child: Text(
+                'Transaction History',
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
+                  letterSpacing: -0.3,
+                  height: 1.2,
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 22),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _FilterPill<TxType>(
+                      prefix: 'Type',
+                      value: _type,
+                      options: TxType.values,
+                      labelOf: (v) => v.label,
+                      onChanged: (v) => setState(() => _type = v),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _FilterPill<TxStatus>(
+                      prefix: 'Status',
+                      value: _status,
+                      options: TxStatus.values,
+                      labelOf: (v) => v.label,
+                      onChanged: (v) => setState(() => _status = v),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            Expanded(
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(horizontal: 22),
+                itemCount: items.length,
+                separatorBuilder: (_, __) =>
+                    const Divider(height: 1, thickness: 1, color: _C.divider),
+                itemBuilder: (_, i) => _TxRow(tx: items[i]),
+              ),
+            ),
+          ],
         ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
+      ),
+    );
+  }
+}
+
+class _FilterPill<T> extends StatelessWidget {
+  const _FilterPill({
+    required this.prefix,
+    required this.value,
+    required this.options,
+    required this.labelOf,
+    required this.onChanged,
+  });
+
+  final String prefix;
+  final T? value;
+  final List<T> options;
+  final String Function(T) labelOf;
+  final ValueChanged<T?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<int>(
+      color: _C.surface,
+      elevation: 8,
+      offset: const Offset(0, 44),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: _C.surfaceBorder),
+      ),
+      onSelected: (i) => onChanged(i < 0 ? null : options[i]),
+      itemBuilder: (_) => [
+        const PopupMenuItem(
+          value: -1,
+          child: Text('All', style: TextStyle(color: Colors.white)),
+        ),
+        for (var i = 0; i < options.length; i++)
+          PopupMenuItem(
+            value: i,
+            child: Text(
+              labelOf(options[i]),
+              style: const TextStyle(color: Colors.white),
+            ),
+          ),
+      ],
+      child: Container(
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: _C.surface,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: _C.surfaceBorder, width: 1),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(
+              child: Text(
+                '$prefix: ${value == null ? 'All' : labelOf(value as T)}',
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w400,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+            const Icon(
+              Icons.keyboard_arrow_down_rounded,
+              size: 20,
+              color: Colors.white,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TxRow extends StatelessWidget {
+  const _TxRow({required this.tx});
+  final Transaction tx;
+
+  String get _amount {
+    final plus = tx.type != TxType.sent;
+    return '${plus ? '+' : '-'} ₹${_inr(tx.amount)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final positive = tx.type != TxType.sent;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 13),
+      child: Row(
+        children: [
+          _Avatar(type: tx.type),
+          const SizedBox(width: 14),
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () => Navigator.maybePop(context),
-                      child: const Icon(
-                        Icons.arrow_back_rounded,
-                        size: 22,
-                        color: _ink,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    const Text(
-                      'Transaction History',
-                      style: TextStyle(
-                        color: _ink,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
+                Text(
+                  tx.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.white,
+                  ),
                 ),
-                const SizedBox(height: 14),
-                const Row(
-                  children: [
-                    Expanded(child: _Filter('Type: All')),
-                    SizedBox(width: 10),
-                    Expanded(child: _Filter('Status: All')),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                const Expanded(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.only(bottom: 20),
-                    child: _ListCard(items: _sample),
+                const SizedBox(height: 4),
+                Text(
+                  tx.date,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w400,
+                    color: _C.textMuted,
                   ),
                 ),
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Filter extends StatelessWidget {
-  final String label;
-  const _Filter(this.label);
-
-  @override
-  Widget build(BuildContext context) => Container(
-    height: 38,
-    padding: const EdgeInsets.symmetric(horizontal: 12),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: _border, width: 1.2),
-      boxShadow: [
-        BoxShadow(
-          color: _navy.withValues(alpha: .05),
-          blurRadius: 8,
-          offset: const Offset(0, 2),
-        ),
-      ],
-    ),
-    child: Row(
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: const TextStyle(
-              color: _ink,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-        const Icon(
-          Icons.keyboard_arrow_down_rounded,
-          color: _ink,
-          size: 20,
-        ),
-      ],
-    ),
-  );
-}
-
-// ── List ────────────────────────────────────────────────────────
-class _ListCard extends StatelessWidget {
-  final List<TxItem> items;
-  const _ListCard({required this.items});
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(14),
-      boxShadow: [
-        BoxShadow(
-          color: _navy.withValues(alpha: .07),
-          blurRadius: 18,
-          offset: const Offset(0, 6),
-        ),
-      ],
-    ),
-    child: Column(
-      children: [
-        for (var i = 0; i < items.length; i++)
-          _Row(
-            items[i],
-            last: i == items.length - 1,
-          ),
-      ],
-    ),
-  );
-}
-
-class _Row extends StatelessWidget {
-  final TxItem t;
-  final bool last;
-  const _Row(this.t, {required this.last});
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(vertical: 10),
-    decoration: BoxDecoration(
-      border: last
-          ? null
-          : const Border(bottom: BorderSide(color: _divider, width: 1)),
-    ),
-    child: Row(
-      children: [
-        _KindIcon(t.kind, size: 32),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(width: 8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                t.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: _ink,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w800,
+                _amount,
+                style: TextStyle(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w500,
+                  color: positive ? _C.lime : Colors.white,
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                t.date,
-                style: const TextStyle(color: _grey, fontSize: 10.5),
+              const SizedBox(height: 6),
+              Container(
+                height: 23,
+                padding: const EdgeInsets.symmetric(horizontal: 9),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: tx.status.bg,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  tx.status.label,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w500,
+                    color: tx.status.fg,
+                  ),
+                ),
               ),
             ],
           ),
-        ),
-        const SizedBox(width: 8),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              '${t.isDebit ? '-' : '+'} ${t.amount}',
-              style: TextStyle(
-                color: t.isDebit ? _ink : _green,
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 4),
-            _StatusChip(t.status),
-          ],
-        ),
-      ],
-    ),
-  );
-}
-
-class _KindIcon extends StatelessWidget {
-  final TxKind kind;
-  final double size;
-  const _KindIcon(this.kind, {required this.size});
-
-  @override
-  Widget build(BuildContext context) {
-    final sent = kind == TxKind.sent;
-    final icon = switch (kind) {
-      TxKind.added => Icons.add_rounded,
-      TxKind.sent => Icons.arrow_upward_rounded,
-      TxKind.received => Icons.arrow_downward_rounded,
-    };
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: sent ? const Color(0xFFFCE2E2) : _greenBg,
-        shape: BoxShape.circle,
+        ],
       ),
-      child: Icon(icon, size: size * .55, color: sent ? _red : _green),
     );
   }
 }
 
-class _StatusChip extends StatelessWidget {
-  final TxStatus s;
-  const _StatusChip(this.s);
+class _Avatar extends StatelessWidget {
+  const _Avatar({required this.type});
+  final TxType type;
 
   @override
   Widget build(BuildContext context) {
-    final (label, fg, bg) = switch (s) {
-      TxStatus.success => ('Success', _green, _greenBg),
-      TxStatus.checking => (
-        'Still checking',
-        const Color(0xFF3B4560),
-        const Color(0xFFE8EBF2),
-      ),
-      TxStatus.failed => ('Failed', _red, _redBg),
-      TxStatus.pending => (
-        'Pending',
-        const Color(0xFF7A5B00),
-        const Color(0xFFFBEFB5),
+    final (bg, fg, icon) = switch (type) {
+      TxType.added => (_C.lime, Colors.black, Icons.add_rounded),
+      TxType.sent => (_C.surface, Colors.white, Icons.arrow_upward_rounded),
+      TxType.received => (
+        _C.violet,
+        Colors.white,
+        Icons.arrow_downward_rounded,
       ),
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(color: fg, fontSize: 9.5, fontWeight: FontWeight.w700),
-      ),
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+      child: Icon(icon, color: fg, size: 24),
     );
   }
+}
+
+/// Indian digit grouping: 1,00,000.
+String _inr(int n) {
+  final s = n.abs().toString();
+  if (s.length <= 3) return s;
+  final last3 = s.substring(s.length - 3);
+  var rest = s.substring(0, s.length - 3);
+  final parts = <String>[];
+  while (rest.length > 2) {
+    parts.insert(0, rest.substring(rest.length - 2));
+    rest = rest.substring(0, rest.length - 2);
+  }
+  if (rest.isNotEmpty) parts.insert(0, rest);
+  return '${parts.join(',')},$last3';
 }

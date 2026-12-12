@@ -88,10 +88,10 @@ class _SplashLoadingIndicator extends StatelessWidget {
 
   final Animation<double> animation;
 
-  static const _navyDeep = Color(0xFF16254F);
-  static const _brandBlue = Color(0xFF1565F5);
-  static const _skyBlue = Color(0xFF4D8DFF);
-  static const _trackColor = Color(0xFFE1EAFF);
+  static const _navyDeep = Colors.green;
+  static const _brandBlue = Colors.green;
+  static const _skyBlue = Colors.green;
+  static const _trackColor = Colors.green;
 
   @override
   Widget build(BuildContext context) {

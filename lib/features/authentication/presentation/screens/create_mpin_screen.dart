@@ -1,388 +1,228 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:paywallet_app/app/routes/route_names.dart';
+import 'package:paywallet_app/core/widgets/custom_primary_appbar.dart';
+import 'package:paywallet_app/core/widgets/custom_primary_button.dart';
 
-/// Design tokens sampled from the mockup.
-class _C {
-  static const navyDark = Color(0xFF13265A);
-  static const navyMid = Color(0xFF2A4A8C);
-  static const navy = Color(0xFF0F1B4C);
-  static const border = Color(0xFFE3EAF7);
-  static const boxBorder = Color(0xFFDDE5F4);
-  static const shadow = Color(0x141F3A73);
-  static const infoBg = Color(0xFFEAF1FC);
-  static const infoBorder = Color(0xFFDCE7F8);
-  static const iconCircle = Color(0xFFE6EEFC);
-  static const blue = Color(0xFF2F62E8);
-  static const btnTop = Color(0xFF1F3670);
-  static const btnBottom = Color(0xFF14275A);
+const _lime = Color(0xFFC1F25A);
+const _grey = Color(0xFF9B9B9B);
+
+class SetMpinScreen extends StatefulWidget {
+  const SetMpinScreen({super.key});
+
+  @override
+  State<SetMpinScreen> createState() => _SetMpinScreenState();
 }
 
-class SetMpinScreen extends StatelessWidget {
-  const SetMpinScreen({super.key});
+class _SetMpinScreenState extends State<SetMpinScreen> {
+  final _pin = TextEditingController();
+  final _confirm = TextEditingController();
+  final _pinFocus = FocusNode();
+  final _confirmFocus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    // Jump to "Confirm MPIN" once the first 4 digits are in.
+    _pin.addListener(() {
+      if (_pin.text.length == 4) _confirmFocus.requestFocus();
+    });
+  }
+
+  @override
+  void dispose() {
+    _pin.dispose();
+    _confirm.dispose();
+    _pinFocus.dispose();
+    _confirmFocus.dispose();
+    super.dispose();
+  }
+
+  void _create() {
+    Navigator.of(context)
+        .pushNamedAndRemoveUntil(RouteNames.home, (_) => false);
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      resizeToAvoidBottomInset: true,
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            stops: [0.0, 0.3, 0.6, 1.0],
-            colors: [
-              _C.navyDark,
-              _C.navyMid,
-              Color(0xFFDDE7F8),
-              Color(0xFFF3F6FD),
-            ],
-          ),
-        ),
-        child: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Row(
-                        children: [
-                          _PLogo(width: 20, height: 22),
-                          SizedBox(width: 10),
-                          Text(
-                            'PayWallet',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 22),
-                      const Text(
-                        'Set your MPIN',
-                        style: TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                          height: 1.15,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Create a 4-digit MPIN to keep your wallet\nsecure.',
-                        style: TextStyle(
-                          fontSize: 14,
-                          height: 1.3,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.white.withValues(alpha: 0.88),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 22),
-              Expanded(
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(26),
+      backgroundColor: Colors.black,
+      appBar: const CustomPrimaryAppbar(),
+      body: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 32, 24, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Set your MPIN',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 40,
+                      height: 1.15,
+                      fontWeight: FontWeight.w400,
+                      letterSpacing: -.5,
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Color(0x1A0F1B4C),
-                        blurRadius: 24,
-                        offset: Offset(0, -4),
-                      ),
-                    ],
                   ),
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.fromLTRB(22, 22, 22, 0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _label('Enter MPIN'),
-                              const SizedBox(height: 10),
-                              const _PinRow(),
-                              const SizedBox(height: 22),
-                              _label('Confirm MPIN'),
-                              const SizedBox(height: 10),
-                              const _PinRow(),
-                              const SizedBox(height: 22),
-                              _biometricTile(),
-                              const SizedBox(height: 16),
-                              _infoBanner(),
-                              const SizedBox(height: 16),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          22,
-                          4,
-                          22,
-                          MediaQuery.of(context).padding.bottom + 18,
-                        ),
-                        child: _createButton(context),
-                      ),
-                    ],
+                  const SizedBox(height: 22),
+                  const Text(
+                    'Create a 4-digit MPIN to keep your wallet secure.',
+                    style: TextStyle(color: _grey, fontSize: 15, height: 1.3),
                   ),
-                ),
+                  const SizedBox(height: 24),
+                  const _Label('Enter MPIN'),
+                  const SizedBox(height: 12),
+                  _PinRow(controller: _pin, focus: _pinFocus),
+                  const SizedBox(height: 16),
+                  const _Label('Confirm MPIN'),
+                  const SizedBox(height: 12),
+                  _PinRow(controller: _confirm, focus: _confirmFocus),
+                  const SizedBox(height: 20),
+                  const _InfoCard(),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+            child: CustomPrimaryButton(text: 'Create MPIN', onPressed: _create),
+          ),
+        ],
       ),
     );
   }
+}
 
-  Widget _label(String t) => Text(
-    t,
+class _Label extends StatelessWidget {
+  final String text;
+  const _Label(this.text);
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
     style: const TextStyle(
-      fontSize: 14,
-      fontWeight: FontWeight.w600,
-      color: _C.navy,
+      color: Colors.white,
+      fontSize: 13,
+      fontWeight: FontWeight.w500,
     ),
   );
-
-  Widget _biometricTile() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _C.border, width: 1),
-        boxShadow: const [
-          BoxShadow(color: _C.shadow, blurRadius: 14, offset: Offset(0, 4)),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: const BoxDecoration(
-              color: _C.iconCircle,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.fingerprint_rounded,
-              size: 28,
-              color: Color(0xFF2B4A9C),
-            ),
-          ),
-          const SizedBox(width: 14),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Biometric unlock (optional)',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: _C.navy,
-                  ),
-                ),
-                SizedBox(height: 3),
-                Text(
-                  'Use your fingerprint or face to unlock\nPayWallet.',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    height: 1.3,
-                    fontWeight: FontWeight.w400,
-                    color: _C.navy,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Transform.scale(
-            scale: 0.95,
-            child: CupertinoSwitch(
-              value: true,
-              activeTrackColor: _C.blue,
-              onChanged: (_) {},
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _infoBanner() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      decoration: BoxDecoration(
-        color: _C.infoBg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: _C.infoBorder, width: 1),
-      ),
-      child: const Row(
-        children: [
-          Icon(Icons.info_outline_rounded, size: 22, color: _C.navy),
-          SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              'We’ll ask for your MPIN again when you\nreturn to the app.',
-              style: TextStyle(
-                fontSize: 13,
-                height: 1.3,
-                fontWeight: FontWeight.w400,
-                color: _C.navy,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _createButton(BuildContext context) {
-    return GestureDetector(
-      onTap: () =>
-          Navigator.of(context)
-              .pushNamedAndRemoveUntil(RouteNames.home, (_) => false),
-      child: Container(
-        height: 52,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          gradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [_C.btnTop, _C.btnBottom],
-          ),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x401F3A73),
-              blurRadius: 14,
-              offset: Offset(0, 6),
-            ),
-          ],
-        ),
-        child: const Text(
-          'Create MPIN',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: Colors.white,
-          ),
-        ),
-      ),
-    );
-  }
 }
 
+// One hidden field drives the four boxes; entered digits show as dots.
 class _PinRow extends StatelessWidget {
-  const _PinRow();
+  final TextEditingController controller;
+  final FocusNode focus;
+  const _PinRow({required this.controller, required this.focus});
+
+  static const _len = 4;
 
   @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: List.generate(4, (i) {
-        return Padding(
-          padding: EdgeInsets.only(left: i == 0 ? 0 : 10),
-          child: Container(
-            width: 48,
-            height: 48,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: _C.boxBorder, width: 1),
-              boxShadow: const [
-                BoxShadow(
-                  color: _C.shadow,
-                  blurRadius: 10,
-                  offset: Offset(0, 3),
-                ),
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: focus.requestFocus,
+    child: Stack(
+      children: [
+        Positioned.fill(
+          child: Opacity(
+            opacity: 0,
+            child: TextField(
+              controller: controller,
+              focusNode: focus,
+              keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(_len),
               ],
             ),
-            child: Container(
-              width: 9,
-              height: 9,
-              decoration: const BoxDecoration(
-                color: _C.navy,
-                shape: BoxShape.circle,
-              ),
-            ),
           ),
-        );
-      }),
-    );
-  }
+        ),
+        IgnorePointer(
+          child: ListenableBuilder(
+            listenable: Listenable.merge([controller, focus]),
+            builder: (_, __) {
+              final n = controller.text.length;
+              final active = n >= _len ? _len - 1 : n;
+              return Row(
+                children: List.generate(_len, (i) {
+                  final isActive = focus.hasFocus && i == active;
+                  return Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(right: i == _len - 1 ? 0 : 8),
+                      child: Container(
+                        height: 56,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1C1C1C),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: isActive ? _lime : const Color(0xFF2A2A2A),
+                            width: 1,
+                          ),
+                        ),
+                        child: i < n
+                            ? Container(
+                                width: 11,
+                                height: 11,
+                                decoration: const BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                ),
+                              )
+                            : null,
+                      ),
+                    ),
+                  );
+                }),
+              );
+            },
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
-/// White "P" brand mark drawn in code.
-class _PLogo extends StatelessWidget {
-  const _PLogo({required this.width, required this.height});
-  final double width, height;
+class _InfoCard extends StatelessWidget {
+  const _InfoCard();
 
   @override
-  Widget build(BuildContext context) =>
-      CustomPaint(size: Size(width, height), painter: _PLogoPainter());
-}
-
-class _PLogoPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size s) {
-    final w = s.width, h = s.height;
-    final stem = Path()
-      ..addRRect(
-        RRect.fromLTRBAndCorners(
-          0,
-          0,
-          w * 0.40,
-          h,
-          topLeft: Radius.circular(w * 0.16),
-          bottomLeft: Radius.circular(w * 0.16),
-          bottomRight: Radius.circular(w * 0.16),
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: const Color(0xFF1E1E1E),
+      borderRadius: BorderRadius.circular(22),
+    ),
+    child: const Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.only(top: 2),
+          child: Icon(Icons.lock_outline_rounded, size: 18, color: _lime),
         ),
-      );
-    final bowl = Path()
-      ..addRRect(
-        RRect.fromLTRBAndCorners(
-          0,
-          0,
-          w,
-          h * 0.74,
-          topLeft: Radius.circular(w * 0.2),
-          topRight: Radius.circular(w * 0.42),
-          bottomRight: Radius.circular(w * 0.42),
-          bottomLeft: Radius.circular(w * 0.2),
+        SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Unlocking PayWallet',
+                style: TextStyle(
+                  color: _lime,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              SizedBox(height: 4),
+              Text(
+                'We’ll ask for your MPIN again when you return to the app.',
+                style: TextStyle(color: _grey, fontSize: 11.5, height: 1.35),
+              ),
+            ],
+          ),
         ),
-      );
-    final hole = Path()
-      ..addRRect(
-        RRect.fromLTRBR(
-          w * 0.40,
-          h * 0.20,
-          w * 0.70,
-          h * 0.54,
-          Radius.circular(w * 0.15),
-        ),
-      );
-
-    var p = Path.combine(PathOperation.union, stem, bowl);
-    p = Path.combine(PathOperation.difference, p, hole);
-    canvas.drawPath(p, Paint()..color = Colors.white);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+      ],
+    ),
+  );
 }

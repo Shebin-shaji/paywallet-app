@@ -8,7 +8,6 @@ import 'package:paywallet_app/features/authentication/presentation/screens/login
 import 'package:paywallet_app/features/authentication/presentation/screens/splash_screen.dart';
 import 'package:paywallet_app/features/authentication/presentation/screens/verify_otp_screen.dart';
 import 'package:paywallet_app/features/send_money/presentation/screens/send_money_screen.dart';
-import 'package:paywallet_app/features/send_money/presentation/screens/transfer_confirmation_screen.dart';
 import 'package:paywallet_app/features/transactions/presentation/screens/transaction_history_screen.dart';
 import 'package:paywallet_app/features/wallet/presentation/screens/home_screen.dart';
 
@@ -61,17 +60,6 @@ abstract final class AppRouter {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const SendMoneyScreen(),
-        );
-      case RouteNames.transferConfirmation:
-        final args = settings.arguments as Map<String, dynamic>?;
-        return MaterialPageRoute<void>(
-          settings: settings,
-          builder: (_) => TransferConfirmationScreen(
-            recipient:
-                args?['recipient'] as String? ??
-                AppConstants.defaultSamplePhone,
-            amount: (args?['amount'] as num?)?.toDouble() ?? 0.0,
-          ),
         );
       default:
         return MaterialPageRoute<void>(

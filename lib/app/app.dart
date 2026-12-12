@@ -18,4 +18,3 @@ class PayWalletApp extends StatelessWidget {
     );
   }
 }
-

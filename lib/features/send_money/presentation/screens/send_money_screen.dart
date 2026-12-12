@@ -1,278 +1,277 @@
 import 'package:flutter/material.dart';
-import 'package:paywallet_app/app/routes/route_names.dart';
+import 'package:flutter/services.dart';
+import 'package:paywallet_app/core/widgets/custom_primary_button.dart';
+
+// TODO: fix this import to wherever your button lives.
+// import 'package:your_app/widgets/custom_primary_button.dart';
 
 /// Design tokens sampled from the mockup.
 class _C {
-  static const navy = Color(0xFF0F1B4C);
-  static const subtitle = Color(0xFF3B4F8C);
-  static const border = Color(0xFFD6E0F2);
-  static const fieldBg = Color(0xFFFAFBFF);
-
-  static const btnTop = Color(0xFF1F3A73);
-  static const btnBottom = Color(0xFF122A5E);
+  static const bg = Color(0xFF000000);
+  static const surface = Color(0xFF1C1C1E);
+  static const muted = Color(0xFF9A9A9F);
+  static const label = Color(0xFFA5A5AA);
+  static const contactBg = Color(0xFF2E2552);
+  static const contactIcon = Color(0xFFC9BCFF);
 }
 
-class SendMoneyScreen extends StatelessWidget {
-  const SendMoneyScreen({super.key});
+class SendMoneyScreen extends StatefulWidget {
+  const SendMoneyScreen({
+    super.key,
+    this.initialPhone = '91234 56780',
+    this.initialAmount = 500,
+    this.onConfirm,
+    this.onContactTap,
+    this.onCountryTap,
+  });
+
+  final String initialPhone;
+  final int initialAmount;
+  final void Function(String countryCode, String phone, int amount)? onConfirm;
+  final VoidCallback? onContactTap;
+  final VoidCallback? onCountryTap;
+
+  @override
+  State<SendMoneyScreen> createState() => _SendMoneyScreenState();
+}
+
+class _SendMoneyScreenState extends State<SendMoneyScreen> {
+  late final TextEditingController _phoneCtrl = TextEditingController(
+    text: widget.initialPhone,
+  );
+  late final TextEditingController _amountCtrl = TextEditingController(
+    text: _inr(widget.initialAmount),
+  );
+
+  String get _phoneDigits => _phoneCtrl.text.replaceAll(' ', '');
+  int get _amount => int.tryParse(_amountCtrl.text.replaceAll(',', '')) ?? 0;
+
+  @override
+  void dispose() {
+    _phoneCtrl.dispose();
+    _amountCtrl.dispose();
+    super.dispose();
+  }
+
+  void _confirm() {
+    if (_phoneDigits.length != 10 || _amount <= 0) return;
+    widget.onConfirm?.call('+91', _phoneDigits, _amount);
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: Stack(
-        children: [
-          const Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFFFFFFFF), Color(0xFFF7F9FF)],
+      backgroundColor: _C.bg,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 27),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 12),
+              GestureDetector(
+                onTap: () => Navigator.maybePop(context),
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: const BoxDecoration(
+                    color: _C.surface,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.arrow_back_rounded,
+                    color: Colors.white,
+                    size: 18,
+                  ),
                 ),
               ),
-            ),
-          ),
-          Positioned(
-            right: -90,
-            bottom: -120,
-            child: Container(
-              width: 320,
-              height: 320,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: Color(0xFFE9EFFD),
+              const SizedBox(height: 14),
+              const Text(
+                'Send Money',
+                style: TextStyle(
+                  fontSize: 36,
+                  fontWeight: FontWeight.w400,
+                  color: Colors.white,
+                  letterSpacing: -0.5,
+                  height: 1.2,
+                ),
               ),
-            ),
-          ),
-          SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _header(context),
-                  const SizedBox(height: 18),
-                  _label('Recipient phone number'),
-                  const SizedBox(height: 8),
-                  _phoneRow(),
-                  const SizedBox(height: 16),
-                  _label('Amount'),
-                  const SizedBox(height: 8),
-                  _amountField(),
-                  const SizedBox(height: 22),
-                  _sendButton(context),
-                ],
+              const SizedBox(height: 6),
+              const Text(
+                'Send money instantly to a PayWallet user.',
+                style: TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w400,
+                  color: _C.muted,
+                ),
               ),
-            ),
+              const SizedBox(height: 20),
+              _phoneCard(),
+              const SizedBox(height: 14),
+              _amountCard(),
+              const Spacer(),
+              // Existing button — only the label is passed.
+              CustomPrimaryButton(text: 'Confirm & Send', onPressed: _confirm),
+              const SizedBox(height: 24),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _header(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        GestureDetector(
-          onTap: () => Navigator.maybePop(context),
-          behavior: HitTestBehavior.opaque,
-          child: const Padding(
-            padding: EdgeInsets.only(top: 4, right: 14),
-            child: Icon(Icons.arrow_back_rounded, color: _C.navy, size: 24),
+  Widget _phoneCard() {
+    return Container(
+      width: double.infinity,
+      height: 80,
+      padding: const EdgeInsets.fromLTRB(16, 0, 14, 0),
+      decoration: BoxDecoration(
+        color: _C.surface,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Text(
+            'Recipient phone number',
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w400,
+              color: _C.label,
+            ),
           ),
-        ),
-        const Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(height: 6),
+          Row(
             children: [
-              Text(
-                'Send Money',
-                style: TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.w700,
-                  color: _C.navy,
-                  height: 1.2,
+              GestureDetector(
+                onTap: widget.onCountryTap,
+                behavior: HitTestBehavior.opaque,
+                child: const Row(
+                  children: [
+                    _IndiaFlag(),
+                    SizedBox(width: 8),
+                    Text(
+                      '+91',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w400,
+                        color: Colors.white,
+                      ),
+                    ),
+                    SizedBox(width: 6),
+                    Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      size: 16,
+                      color: _C.muted,
+                    ),
+                  ],
                 ),
               ),
-              SizedBox(height: 3),
-              Text(
-                'Send money instantly to a PayWallet user.',
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w400,
-                  color: _C.subtitle,
+              const SizedBox(width: 10),
+              Expanded(
+                child: TextField(
+                  controller: _phoneCtrl,
+                  keyboardType: TextInputType.phone,
+                  cursorColor: Colors.white,
+                  inputFormatters: [_PhoneFormatter()],
+                  style: const TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w400,
+                    color: Colors.white,
+                  ),
+                  decoration: const InputDecoration(
+                    isCollapsed: true,
+                    border: InputBorder.none,
+                  ),
+                ),
+              ),
+              GestureDetector(
+                onTap: widget.onContactTap,
+                child: Container(
+                  width: 34,
+                  height: 34,
+                  decoration: const BoxDecoration(
+                    color: _C.contactBg,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.person_outline_rounded,
+                    size: 17,
+                    color: _C.contactIcon,
+                  ),
                 ),
               ),
             ],
           ),
-        ),
-      ],
-    );
-  }
-
-  Widget _label(String t) => Text(
-    t,
-    style: const TextStyle(
-      fontSize: 14,
-      fontWeight: FontWeight.w700,
-      color: _C.navy,
-    ),
-  );
-
-  BoxDecoration _fieldDecoration() => BoxDecoration(
-    color: _C.fieldBg,
-    borderRadius: BorderRadius.circular(12),
-    border: Border.all(color: _C.border, width: 1),
-    boxShadow: const [
-      BoxShadow(
-        color: Color(0x0F1F3A73),
-        blurRadius: 10,
-        offset: Offset(0, 3),
-      ),
-    ],
-  );
-
-  Widget _phoneRow() {
-    return Row(
-      children: [
-        Expanded(
-          child: Container(
-            height: 46,
-            decoration: _fieldDecoration(),
-            child: Row(
-              children: [
-                const SizedBox(width: 12),
-                const _IndiaFlag(),
-                const SizedBox(width: 10),
-                const Text(
-                  '+91',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                    color: _C.navy,
-                  ),
-                ),
-                const SizedBox(width: 2),
-                const Icon(
-                  Icons.keyboard_arrow_down_rounded,
-                  size: 20,
-                  color: _C.navy,
-                ),
-                const SizedBox(width: 8),
-                Container(width: 1, height: 46, color: _C.border),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Text(
-                    '91234 56780',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      color: _C.navy,
-                      letterSpacing: 0.2,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Container(
-          width: 46,
-          height: 46,
-          decoration: _fieldDecoration(),
-          child: const Icon(
-            Icons.person_outline_rounded,
-            size: 24,
-            color: _C.navy,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _amountField() {
-    return Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: _fieldDecoration(),
-      child: const Row(
-        children: [
-          Text(
-            '₹',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w600,
-              color: _C.navy,
-            ),
-          ),
-          SizedBox(width: 14),
-          Text(
-            '500',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: _C.navy,
-            ),
-          ),
         ],
       ),
     );
   }
 
-  Widget _sendButton(BuildContext context) {
-    return GestureDetector(
-      onTap: () => Navigator.of(context).pushNamed(RouteNames.enterMpin),
-      child: Container(
-        height: 54,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          gradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [_C.btnTop, _C.btnBottom],
+  Widget _amountCard() {
+    const valueStyle = TextStyle(
+      fontSize: 35,
+      fontWeight: FontWeight.w400,
+      color: Colors.white,
+      letterSpacing: -0.5,
+      height: 1.15,
+    );
+
+    return Container(
+      width: double.infinity,
+      height: 92,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: _C.surface,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Text(
+            'Amount',
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w400,
+              color: _C.label,
+            ),
           ),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x401F3A73),
-              blurRadius: 14,
-              offset: Offset(0, 6),
+          const SizedBox(height: 4),
+          TextField(
+            controller: _amountCtrl,
+            keyboardType: TextInputType.number,
+            cursorColor: Colors.white,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              _InrFormatter(maxDigits: 6),
+            ],
+            style: valueStyle,
+            decoration: const InputDecoration(
+              isCollapsed: true,
+              border: InputBorder.none,
+              prefixText: '₹',
+              prefixStyle: valueStyle,
             ),
-          ],
-        ),
-        child: const Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              'Send Money',
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-              ),
-            ),
-            SizedBox(width: 12),
-            Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 22),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
+/// Tiny India flag drawn in code (no asset needed).
 class _IndiaFlag extends StatelessWidget {
   const _IndiaFlag();
 
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(3),
+      borderRadius: BorderRadius.circular(2),
       child: SizedBox(
-        width: 28,
-        height: 20,
+        width: 14,
+        height: 10,
         child: Stack(
           alignment: Alignment.center,
           children: [
@@ -284,11 +283,11 @@ class _IndiaFlag extends StatelessWidget {
               ],
             ),
             Container(
-              width: 7,
-              height: 7,
-              decoration: BoxDecoration(
+              width: 3,
+              height: 3,
+              decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFF000080), width: 1),
+                color: Color(0xFF000080),
               ),
             ),
           ],
@@ -296,4 +295,56 @@ class _IndiaFlag extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 10 digits, formatted as "XXXXX XXXXX".
+class _PhoneFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    var d = newValue.text.replaceAll(RegExp(r'[^0-9]'), '');
+    if (d.length > 10) d = d.substring(0, 10);
+    final text = d.length > 5 ? '${d.substring(0, 5)} ${d.substring(5)}' : d;
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+}
+
+/// Keeps digits only, caps the length and re-inserts Indian grouping.
+class _InrFormatter extends TextInputFormatter {
+  _InrFormatter({required this.maxDigits});
+  final int maxDigits;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    var digits = newValue.text.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.length > maxDigits) digits = digits.substring(0, maxDigits);
+    final text = digits.isEmpty ? '' : _inr(int.parse(digits));
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+}
+
+/// Indian digit grouping: 1,00,000.
+String _inr(int n) {
+  final s = n.abs().toString();
+  if (s.length <= 3) return s;
+  final last3 = s.substring(s.length - 3);
+  var rest = s.substring(0, s.length - 3);
+  final parts = <String>[];
+  while (rest.length > 2) {
+    parts.insert(0, rest.substring(rest.length - 2));
+    rest = rest.substring(0, rest.length - 2);
+  }
+  if (rest.isNotEmpty) parts.insert(0, rest);
+  return '${parts.join(',')},$last3';
 }
