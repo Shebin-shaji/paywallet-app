@@ -12,7 +12,7 @@ abstract final class AppColors {
   static const Color surfaceElevated = Color(0xFF1E1E1E);
   static const Color inputFill = Color(0xFF121212);
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color splashBackground = Color(0xFFF7F9FF);
+  static const Color splashBackground = background;
 
   // Borders & dividers
   static const Color border = Color(0xFF2A2A2D);
@@ -50,7 +50,11 @@ abstract final class AppColors {
   // Feature-specific
   static const Color contactBg = Color(0xFF2E2552);
   static const Color contactIcon = Color(0xFFC9BCFF);
-  static const Color splashIndicator = Colors.green;
+  static const Color splashIndicator = primary;
+  static const Color splashIndicatorBright = Color(0xFFDCFA8E);
+  static const Color splashIndicatorMuted = Color(0xFF7FA832);
+  static const Color splashIndicatorTrack = Color(0xFF1A1E14);
+  static const Color splashIndicatorTrackBorder = Color(0xFF2B341D);
   static const Color flagSaffron = Color(0xFFFF9933);
   static const Color flagGreen = Color(0xFF138808);
   static const Color flagNavy = Color(0xFF000080);

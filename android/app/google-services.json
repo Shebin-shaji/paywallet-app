@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "569449872191",
+    "project_id": "paywallet-development",
+    "storage_bucket": "paywallet-development.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569449872191:android:b526bd1ff588131253718a",
+        "android_client_info": {
+          "package_name": "com.example.paywallet_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB8uGyRD4WEqXeoNyI5RyT9QKolu-WPgJk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

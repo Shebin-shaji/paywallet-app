@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:paywallet_app/app/routes/route_names.dart';
 import 'package:paywallet_app/core/constants/app_constants.dart';
 import 'package:paywallet_app/core/theme/app_colors.dart';
@@ -58,27 +59,31 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.splashBackground,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(
-            AppConstants.splashImagePath,
-            fit: BoxFit.cover,
-            alignment: Alignment.center,
-          ),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 36),
-                child: _SplashLoadingIndicator(animation: _controller),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: AppColors.splashBackground,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              AppConstants.splashImagePath,
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+              gaplessPlayback: true,
+            ),
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 44),
+                  child: _SplashLoadingIndicator(animation: _controller),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -88,11 +93,6 @@ class _SplashLoadingIndicator extends StatelessWidget {
   const _SplashLoadingIndicator({required this.animation});
 
   final Animation<double> animation;
-
-  static const _navyDeep = AppColors.splashIndicator;
-  static const _brandBlue = AppColors.splashIndicator;
-  static const _skyBlue = AppColors.splashIndicator;
-  static const _trackColor = AppColors.splashIndicator;
 
   @override
   Widget build(BuildContext context) {
@@ -112,35 +112,54 @@ class _SplashLoadingIndicator extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _PulseDot(color: _navyDeep, phase: phase),
-                  const SizedBox(width: 8),
-                  _PulseDot(color: _brandBlue, phase: phase - 0.8),
-                  const SizedBox(width: 8),
-                  _PulseDot(color: _skyBlue, phase: phase - 1.6),
+                  _PulseDot(
+                    color: AppColors.splashIndicatorBright,
+                    phase: phase,
+                  ),
+                  const SizedBox(width: 7),
+                  _PulseDot(
+                    color: AppColors.splashIndicator,
+                    phase: phase - 0.85,
+                  ),
+                  const SizedBox(width: 7),
+                  _PulseDot(
+                    color: AppColors.splashIndicatorMuted,
+                    phase: phase - 1.7,
+                  ),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
               Container(
-                width: 164,
-                height: 6,
+                width: 156,
+                height: 5,
                 decoration: BoxDecoration(
-                  color: _trackColor,
+                  color: AppColors.splashIndicatorTrack,
                   borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: AppColors.splashIndicatorTrackBorder,
+                    width: 0.75,
+                  ),
                 ),
                 alignment: Alignment.centerLeft,
                 child: FractionallySizedBox(
-                  widthFactor: progress.clamp(0.06, 1.0),
+                  widthFactor: progress.clamp(0.08, 1.0),
                   child: Container(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(999),
                       gradient: const LinearGradient(
-                        colors: [_navyDeep, _brandBlue, _skyBlue],
+                        colors: [
+                          AppColors.splashIndicatorMuted,
+                          AppColors.splashIndicator,
+                          AppColors.splashIndicatorBright,
+                        ],
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: _brandBlue.withValues(alpha: 0.28),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
+                          color: AppColors.splashIndicator.withValues(
+                            alpha: 0.35,
+                          ),
+                          blurRadius: 10,
+                          spreadRadius: 0.5,
                         ),
                       ],
                     ),
@@ -164,17 +183,26 @@ class _PulseDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final normalized = (math.sin(phase) + 1) / 2;
-    final scale = 0.72 + (normalized * 0.42);
-    final opacity = 0.45 + (normalized * 0.55);
+    final scale = 0.75 + (normalized * 0.35);
+    final opacity = 0.35 + (normalized * 0.65);
 
     return Transform.scale(
       scale: scale,
       child: Opacity(
         opacity: opacity,
         child: Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          width: 6,
+          height: 6,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: color.withValues(alpha: 0.35 * normalized),
+                blurRadius: 6,
+              ),
+            ],
+          ),
         ),
       ),
     );
