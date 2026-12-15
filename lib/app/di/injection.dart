@@ -66,4 +66,3 @@ final class Injection {
 
   static SendMoneyBloc createSendMoneyBloc() => SendMoneyBloc();
 }
-
